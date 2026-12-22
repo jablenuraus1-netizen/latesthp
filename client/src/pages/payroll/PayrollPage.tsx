@@ -187,20 +187,20 @@ export function PayrollPage() {
           ) : filtered.length === 0 ? (
             <p className="p-6 text-sm text-slate-500">No payroll records match your filters.</p>
           ) : (
-            <table className="w-full text-sm text-left border-collapse">
+            <table className="w-full text-xs text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
-                  <th className="px-3.5 py-2.5">Employee</th>
-                  <th className="px-3.5 py-2.5">Role &amp; Dept</th>
-                  <th className="px-3.5 py-2.5">Period</th>
-                  <th className="px-3.5 py-2.5 text-right">Base</th>
-                  <th className="px-3.5 py-2.5 text-right">Allowances</th>
-                  <th className="px-3.5 py-2.5 text-right">Overtime</th>
-                  <th className="px-3.5 py-2.5 text-right">Tax + PF</th>
-                  <th className="px-3.5 py-2.5 text-right">Gross</th>
-                  <th className="px-3.5 py-2.5 text-right">Net</th>
-                  <th className="px-3.5 py-2.5">Status</th>
-                  <th className="px-3.5 py-2.5 text-right">Actions</th>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
+                  <th className="px-2 py-2">Employee</th>
+                  <th className="px-2 py-2">Role &amp; Dept</th>
+                  <th className="px-2 py-2">Period</th>
+                  <th className="px-2 py-2 text-right">Base</th>
+                  <th className="px-2 py-2 text-right">Allow.</th>
+                  <th className="px-2 py-2 text-right">OT</th>
+                  <th className="px-2 py-2 text-right">Tax+PF</th>
+                  <th className="px-2 py-2 text-right">Gross</th>
+                  <th className="px-2 py-2 text-right">Net</th>
+                  <th className="px-2 py-2">Status</th>
+                  <th className="px-2 py-2 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -208,37 +208,37 @@ export function PayrollPage() {
                   const deductions = Number(p.taxDeduction ?? 0) + Number(p.pfDeduction ?? 0);
                   return (
                     <tr key={p.id} className="border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                      <td className="px-3.5 py-2.5">
+                      <td className="px-2 py-2 max-w-[115px] leading-tight">
                         <div className="font-medium text-slate-900 dark:text-slate-100">
                           {p.employee?.firstName} {p.employee?.lastName}
                         </div>
                       </td>
-                      <td className="px-3.5 py-2.5 text-xs">
+                      <td className="px-2 py-2 text-[11px] max-w-[125px] leading-tight">
                         <div className="font-medium text-slate-700 dark:text-slate-300">{p.employee?.designation ?? '—'}</div>
                         <div className="text-slate-500">{p.employee?.department?.name ?? '—'}</div>
                       </td>
-                      <td className="px-3.5 py-2.5 text-xs whitespace-nowrap font-medium">{formatPeriod(p.month, p.year)}</td>
-                      <td className="px-3.5 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">{fmtCurrency(p.baseSalary)}</td>
-                      <td className="px-3.5 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">{fmtCurrency(p.allowances)}</td>
-                      <td className="px-3.5 py-2.5 text-right tabular-nums text-blue-600">{fmtCurrency(p.overtimePay)}</td>
-                      <td className="px-3.5 py-2.5 text-right tabular-nums text-rose-600" title={`Tax: ${fmtCurrency(p.taxDeduction)} | PF: ${fmtCurrency(p.pfDeduction)}`}>
+                      <td className="px-2 py-2 text-[11px] font-medium leading-tight">{formatPeriod(p.month, p.year)}</td>
+                      <td className="px-2 py-2 text-right tabular-nums whitespace-nowrap text-slate-700 dark:text-slate-300">{fmtCurrency(p.baseSalary)}</td>
+                      <td className="px-2 py-2 text-right tabular-nums whitespace-nowrap text-slate-700 dark:text-slate-300">{fmtCurrency(p.allowances)}</td>
+                      <td className="px-2 py-2 text-right tabular-nums whitespace-nowrap text-blue-600">{fmtCurrency(p.overtimePay)}</td>
+                      <td className="px-2 py-2 text-right tabular-nums whitespace-nowrap text-rose-600" title={`Tax: ${fmtCurrency(p.taxDeduction)} | PF: ${fmtCurrency(p.pfDeduction)}`}>
                         -{fmtCurrency(deductions)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right tabular-nums font-medium">{fmtCurrency(p.grossSalary)}</td>
-                      <td className="px-3.5 py-2.5 text-right tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
+                      <td className="px-2 py-2 text-right tabular-nums whitespace-nowrap font-medium">{fmtCurrency(p.grossSalary)}</td>
+                      <td className="px-2 py-2 text-right tabular-nums whitespace-nowrap font-semibold text-emerald-700 dark:text-emerald-400">
                         {fmtCurrency(p.netSalary)}
                       </td>
-                      <td className="px-3.5 py-2.5">
+                      <td className="px-2 py-2 whitespace-nowrap">
                         <Badge tone={p.status === 'PAID' ? 'emerald' : p.status === 'APPROVED' ? 'blue' : 'amber'}>
                           {fmtEnum(p.status)}
                         </Badge>
                       </td>
-                      <td className="px-3.5 py-2.5">
-                        <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                      <td className="px-2 py-2">
+                        <div className="flex items-center justify-end gap-1 flex-nowrap">
                           {(p.status === 'DRAFT' || p.status === 'PENDING') && (
                             <Button
                               variant="secondary"
-                              className="px-2 py-1 text-xs border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                              className="px-1.5 py-1 text-[11px] border-emerald-300 text-emerald-700 hover:bg-emerald-50 whitespace-nowrap"
                               disabled={statusMut.isPending}
                               onClick={() => statusMut.mutate({ id: p.id, status: 'APPROVED' })}
                             >
@@ -248,16 +248,18 @@ export function PayrollPage() {
                           {p.status === 'APPROVED' && (
                             <Button
                               variant="secondary"
-                              className="px-2 py-1 text-xs border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                              title="Mark Paid"
+                              className="px-1.5 py-1 text-[11px] border-emerald-300 text-emerald-700 hover:bg-emerald-50 whitespace-nowrap"
                               disabled={statusMut.isPending}
                               onClick={() => statusMut.mutate({ id: p.id, status: 'PAID' })}
                             >
-                              <CreditCard className="h-3 w-3" /> Mark Paid
+                              <CreditCard className="h-3 w-3" /> Paid
                             </Button>
                           )}
                           <Button
                             variant="secondary"
-                            className="px-2.5 py-1 text-xs"
+                            title="Payslip PDF"
+                            className="px-1.5 py-1 text-[11px] whitespace-nowrap"
                             onClick={() =>
                               downloadAuthFile(
                                 `/api/payroll/${p.id}/payslip`,
@@ -265,7 +267,7 @@ export function PayrollPage() {
                               )
                             }
                           >
-                            <FileText className="h-3 w-3" /> Payslip PDF
+                            <FileText className="h-3 w-3" /> PDF
                           </Button>
                         </div>
                       </td>
@@ -274,16 +276,16 @@ export function PayrollPage() {
                 })}
               </tbody>
               <tfoot>
-                <tr className="border-t-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 font-semibold text-sm">
-                  <td colSpan={3} className="px-3.5 py-3 text-slate-700 dark:text-slate-200">
+                <tr className="border-t-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 font-semibold text-xs">
+                  <td colSpan={3} className="px-2 py-2.5 text-slate-700 dark:text-slate-200">
                     Totals ({filtered.length} record{filtered.length === 1 ? '' : 's'})
                   </td>
-                  <td className="px-3.5 py-3 text-right tabular-nums">{fmtCurrency(totals.base)}</td>
-                  <td className="px-3.5 py-3 text-right tabular-nums">{fmtCurrency(totals.allowances)}</td>
-                  <td className="px-3.5 py-3 text-right tabular-nums text-blue-600">{fmtCurrency(totals.overtime)}</td>
-                  <td className="px-3.5 py-3 text-right tabular-nums text-rose-600">-{fmtCurrency(totals.deductions)}</td>
-                  <td className="px-3.5 py-3 text-right tabular-nums">{fmtCurrency(totals.gross)}</td>
-                  <td className="px-3.5 py-3 text-right tabular-nums text-emerald-700 dark:text-emerald-400">{fmtCurrency(totals.net)}</td>
+                  <td className="px-2 py-2.5 text-right tabular-nums whitespace-nowrap">{fmtCurrency(totals.base)}</td>
+                  <td className="px-2 py-2.5 text-right tabular-nums whitespace-nowrap">{fmtCurrency(totals.allowances)}</td>
+                  <td className="px-2 py-2.5 text-right tabular-nums whitespace-nowrap text-blue-600">{fmtCurrency(totals.overtime)}</td>
+                  <td className="px-2 py-2.5 text-right tabular-nums whitespace-nowrap text-rose-600">-{fmtCurrency(totals.deductions)}</td>
+                  <td className="px-2 py-2.5 text-right tabular-nums whitespace-nowrap">{fmtCurrency(totals.gross)}</td>
+                  <td className="px-2 py-2.5 text-right tabular-nums whitespace-nowrap text-emerald-700 dark:text-emerald-400">{fmtCurrency(totals.net)}</td>
                   <td colSpan={2} />
                 </tr>
               </tfoot>

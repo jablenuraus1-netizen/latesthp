@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '../server/generated/prisma';
 
 const prisma = new PrismaClient();
 
@@ -88,6 +88,40 @@ async function main() {
       })),
     });
   });
+
+  // Ensure every currently admitted inpatient has at least one baseline vital reading
+  const activeAdmissions = await prisma.admission.findMany({
+    where: { status: 'ADMITTED' },
+    select: { patientId: true },
+  });
+  const admittedIds = Array.from(new Set(activeAdmissions.map((a) => a.patientId)));
+  if (admittedIds.length > 0) {
+    const existingVitals = await prisma.vital.findMany({
+      where: { patientId: { in: admittedIds } },
+      select: { patientId: true },
+      distinct: ['patientId'],
+    });
+    const hasVitalSet = new Set(existingVitals.map((v) => v.patientId));
+    const missingIds = admittedIds.filter((id) => !hasVitalSet.has(id));
+    if (missingIds.length > 0) {
+      await prisma.vital.createMany({
+        data: missingIds.map((patientId, i) => ({
+          patientId,
+          recordedAt: new Date(Date.now() - (i + 1) * 3600000 * 2),
+          temperatureC: Number((36.6 + (i % 4) * 0.2).toFixed(1)),
+          heartRate: 72 + (i % 5) * 5,
+          bpSystolic: 118 + (i % 4) * 6,
+          bpDiastolic: 76 + (i % 3) * 4,
+          respRate: 16 + (i % 3),
+          spo2: 97 + (i % 3),
+          weightKg: 58 + (i % 6) * 4,
+          heightCm: 162 + (i % 5) * 3,
+          recordedBy: employees[i % Math.max(1, employees.length)]?.id ?? null,
+        })),
+      });
+      console.log(`  backfilled baseline vitals for ${missingIds.length} admitted patients`);
+    }
+  }
 
   await seedIfEmpty('Diagnosis', () => prisma.diagnosis.count(), async () => {
     const icd = [
@@ -262,6 +296,393 @@ async function main() {
       ],
     });
   });
+
+  // 1) Reconcile Invoice.paidAmount and Invoice.status with gross payments minus refunds
+  const allInvoices = await prisma.invoice.findMany({
+    where: { status: { not: 'VOID' } },
+    include: { payments: { include: { refunds: true } } },
+  });
+  let reconciledInvoices = 0;
+  for (const inv of allInvoices) {
+    if (inv.payments.length === 0) continue;
+    const grossPaid = inv.payments.reduce((s, p) => s + Number(p.amount ?? 0), 0);
+    const refunded = inv.payments.reduce(
+      (s, p) => s + p.refunds.reduce((rs, r) => rs + Number(r.amount ?? 0), 0),
+      0,
+    );
+    const netPaid = Math.max(0, Number((grossPaid - refunded).toFixed(2)));
+    const total = Number(inv.totalAmount ?? 0);
+    const nextStatus =
+      netPaid >= total - 0.01 ? 'PAID' : netPaid > 0 ? 'PARTIAL' : inv.status === 'OVERDUE' ? 'OVERDUE' : 'UNPAID';
+    if (Math.abs(Number(inv.paidAmount ?? 0) - netPaid) > 0.009 || inv.status !== nextStatus) {
+      await prisma.invoice.update({
+        where: { id: inv.id },
+        data: { paidAmount: netPaid, status: nextStatus },
+      });
+      reconciledInvoices += 1;
+    }
+  }
+  console.log(`  reconciled invoices: ${reconciledInvoices}`);
+
+  // 2) Backfill missing claim_meta:<id> entries in Setting for InsuranceClaim rows
+  const claims = await prisma.insuranceClaim.findMany({
+    include: { invoice: { select: { patientId: true } } },
+    orderBy: { submittedAt: 'asc' },
+  });
+  const patientIns = await prisma.patientInsurance.findMany({
+    where: { isPrimary: true },
+    select: { patientId: true, policyNumber: true },
+  });
+  const policyByPatient = new Map(patientIns.map((pi) => [pi.patientId, pi.policyNumber]));
+  const icdPairs: Array<[string, string]> = [
+    ['I10', '99213'],
+    ['E11.9', '99214'],
+    ['J06.9', '99203'],
+    ['K21.9', '43239'],
+    ['J45.909', '94010'],
+    ['M54.5', '97110'],
+  ];
+  let backfilledClaims = 0;
+  for (let i = 0; i < claims.length; i++) {
+    const c = claims[i];
+    const key = `claim_meta:${c.id}`;
+    const existing = await prisma.setting.findUnique({ where: { key } });
+    if (existing) {
+      try {
+        const parsed = JSON.parse(existing.value);
+        if (parsed.policyNumber && parsed.preAuthNumber && parsed.icd10Code && parsed.cptCode) continue;
+        const [icd, cpt] = icdPairs[i % icdPairs.length];
+        await prisma.setting.update({
+          where: { key },
+          data: {
+            value: JSON.stringify({
+              ...parsed,
+              policyNumber: parsed.policyNumber || policyByPatient.get(c.invoice.patientId) || `POL-2026-${String(2001 + i)}`,
+              preAuthNumber: parsed.preAuthNumber || `PA-2026-${String(4101 + i)}`,
+              icd10Code: parsed.icd10Code || icd,
+              cptCode: parsed.cptCode || cpt,
+            }),
+          },
+        });
+        backfilledClaims += 1;
+        continue;
+      } catch {
+        // overwrite malformed JSON below
+      }
+    }
+    const [icd, cpt] = icdPairs[i % icdPairs.length];
+    const meta = {
+      policyNumber: policyByPatient.get(c.invoice.patientId) || `POL-2026-${String(2001 + i)}`,
+      preAuthNumber: `PA-2026-${String(4101 + i)}`,
+      icd10Code: icd,
+      cptCode: cpt,
+      decisionDate: ['APPROVED', 'PARTIAL', 'REJECTED', 'PAID'].includes(c.status) ? c.updatedAt.toISOString() : undefined,
+    };
+    await prisma.setting.upsert({
+      where: { key },
+      update: { value: JSON.stringify(meta) },
+      create: { key, value: JSON.stringify(meta), group: 'META' },
+    });
+    backfilledClaims += 1;
+  }
+  console.log(`  backfilled claim_meta: ${backfilledClaims}`);
+
+  // 3) Backfill missing radiology_meta:<id> entries in Setting for RadiologyOrder rows
+  const allDocs = await prisma.employee.findMany({
+    select: { firstName: true, lastName: true, designation: true, department: { select: { name: true } } },
+  });
+  const doctorNames = allDocs
+    .filter((d) => /doctor|physician|consultant|surgeon|cardiolog|neurolog|pediatr|gynec|intern|md/i.test(`${d.designation ?? ''} ${d.department?.name ?? ''}`))
+    .map((d) => {
+      const full = `${d.firstName} ${d.lastName}`.trim();
+      return /^dr\.?\s/i.test(full) ? full : `Dr. ${full}`;
+    });
+  const fallbackDoctors = doctorNames.length > 0 ? doctorNames : ['Dr. Amina Rahman', 'Dr. Tariq Chowdhury'];
+  const allRadOrders = await prisma.radiologyOrder.findMany({ orderBy: { createdAt: 'asc' } });
+  let backfilledRad = 0;
+  for (let i = 0; i < allRadOrders.length; i++) {
+    const r = allRadOrders[i];
+    const key = `radiology_meta:${r.id}`;
+    const existing = await prisma.setting.findUnique({ where: { key } });
+    if (existing) {
+      try {
+        const parsed = JSON.parse(existing.value);
+        if (parsed.orderingDoctor && parsed.orderCode && parsed.priority) continue;
+        await prisma.setting.update({
+          where: { key },
+          data: {
+            value: JSON.stringify({
+              orderCode: parsed.orderCode || `RAD-${String(i + 1).padStart(4, '0')}`,
+              priority: parsed.priority || (i % 2 === 0 ? 'ROUTINE' : 'URGENT'),
+              orderingDoctor: parsed.orderingDoctor || fallbackDoctors[i % fallbackDoctors.length],
+            }),
+          },
+        });
+        backfilledRad += 1;
+        continue;
+      } catch {
+        // overwrite malformed JSON below
+      }
+    }
+    const meta = {
+      orderCode: `RAD-${String(i + 1).padStart(4, '0')}`,
+      priority: i % 2 === 0 ? 'ROUTINE' : 'URGENT',
+      orderingDoctor: fallbackDoctors[i % fallbackDoctors.length],
+    };
+    await prisma.setting.upsert({
+      where: { key },
+      update: { value: JSON.stringify(meta) },
+      create: { key, value: JSON.stringify(meta), group: 'META' },
+    });
+    backfilledRad += 1;
+  }
+  console.log(`  backfilled radiology_meta: ${backfilledRad}`);
+
+  // 4) Backfill missing cred_meta:<id> entries (issueDate, licenseNumber, verifiedBy, committeeApproved)
+  const allCreds = await prisma.credential.findMany({
+    include: { employee: { select: { licenseNumber: true, employeeCode: true } } },
+    orderBy: { id: 'asc' },
+  });
+  let backfilledCreds = 0;
+  for (let i = 0; i < allCreds.length; i++) {
+    const c = allCreds[i];
+    const key = `cred_meta:${c.id}`;
+    const existing = await prisma.setting.findUnique({ where: { key } });
+    const parsed = existing ? (() => { try { return JSON.parse(existing.value); } catch { return {}; } })() : {};
+    if (parsed.issueDate && parsed.licenseNumber && (!c.verified || parsed.verifiedBy)) continue;
+    const expiry = c.expiryDate ? new Date(c.expiryDate) : null;
+    const defaultIssue = expiry
+      ? new Date(Date.UTC(expiry.getUTCFullYear() - 2, expiry.getUTCMonth(), expiry.getUTCDate())).toISOString().slice(0, 10)
+      : '2025-01-15';
+    const nextMeta = {
+      ...parsed,
+      issueDate: parsed.issueDate || defaultIssue,
+      licenseNumber: parsed.licenseNumber || c.employee?.licenseNumber || `LIC-${c.employee?.employeeCode ?? String(1001 + i)}`,
+      verifiedBy: parsed.verifiedBy || (c.verified ? 'credentialing@evercare-hms.com' : undefined),
+      verifiedAt: parsed.verifiedAt || (c.verified ? '2025-02-10T09:00:00.000Z' : undefined),
+      committeeApproved: parsed.committeeApproved !== undefined ? parsed.committeeApproved : c.verified,
+    };
+    await prisma.setting.upsert({
+      where: { key },
+      update: { value: JSON.stringify(nextMeta) },
+      create: { key, value: JSON.stringify(nextMeta), group: 'META' },
+    });
+    backfilledCreds += 1;
+  }
+  console.log(`  backfilled cred_meta: ${backfilledCreds}`);
+
+  // 5) Fix Guardian Care feeSchedule & backfill distinct contract_meta:<id> entries
+  const allContracts = await prisma.payerContract.findMany({
+    include: { provider: { select: { name: true, code: true, email: true } } },
+    orderBy: { name: 'asc' },
+  });
+  const contractProfiles = [
+    { copayPct: 5, discountPct: 18, creditLimit: 500000, slaTurnaroundDays: 14, contactPhone: '+880-2-9881201', desk: 'Corporate Key Accounts' },
+    { copayPct: 10, discountPct: 12, creditLimit: 350000, slaTurnaroundDays: 21, contactPhone: '+880-2-9843412', desk: 'Claims Operations Desk' },
+    { copayPct: 15, discountPct: 8, creditLimit: 250000, slaTurnaroundDays: 30, contactPhone: '+880-2-5861920', desk: 'Provider Relations Unit' },
+    { copayPct: 20, discountPct: 15, creditLimit: 180000, slaTurnaroundDays: 15, contactPhone: '+880-2-8837645', desk: 'TPA Pre-Auth Desk' },
+    { copayPct: 12, discountPct: 10, creditLimit: 400000, slaTurnaroundDays: 45, contactPhone: '+880-2-9124580', desk: 'Government Billing Cell' },
+  ];
+  let updatedContracts = 0;
+  for (let i = 0; i < allContracts.length; i++) {
+    const c = allContracts[i];
+    if (/guardian/i.test(c.name) && c.feeSchedule === 'BlueCross Regional Cap') {
+      await prisma.payerContract.update({
+        where: { id: c.id },
+        data: { feeSchedule: 'Guardian Capitated Network' },
+      });
+    }
+    const profile = contractProfiles[i % contractProfiles.length];
+    const key = `contract_meta:${c.id}`;
+    const existing = await prisma.setting.findUnique({ where: { key } });
+    const parsed = existing ? (() => { try { return JSON.parse(existing.value); } catch { return {}; } })() : {};
+    const slug = (c.provider?.code || `payer${i + 1}`).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const nextMeta = {
+      ...parsed,
+      copayPct: parsed.copayPct ?? profile.copayPct,
+      discountPct: parsed.discountPct ?? profile.discountPct,
+      creditLimit: parsed.creditLimit ?? profile.creditLimit,
+      slaTurnaroundDays: parsed.slaTurnaroundDays ?? profile.slaTurnaroundDays,
+      contactName: parsed.contactName || `${c.provider?.name ?? c.name} — ${profile.desk}`,
+      contactEmail: parsed.contactEmail || c.provider?.email || `claims@${slug}.com.bd`,
+      contactPhone: (!parsed.contactPhone || parsed.contactPhone === '+1-800-555-0190') ? profile.contactPhone : parsed.contactPhone,
+    };
+    await prisma.setting.upsert({
+      where: { key },
+      update: { value: JSON.stringify(nextMeta) },
+      create: { key, value: JSON.stringify(nextMeta), group: 'META' },
+    });
+    updatedContracts += 1;
+  }
+  console.log(`  updated contract_meta: ${updatedContracts}`);
+
+  // 6) Replace generic role-placeholder Employee.email values ONLY (keep User.email untouched for login)
+  const nurseEmailUpdates: Array<{ oldEmail: string; firstName: string; lastName: string; newEmail: string }> = [
+    { oldEmail: 'radiologist@hospital.com', firstName: 'Tasnim', lastName: 'Akter', newEmail: 'tasnim.akter@evercare-hms.com' },
+    { oldEmail: 'accountant@hospital.com', firstName: 'Maliha', lastName: 'Bhuiyan', newEmail: 'maliha.bhuiyan@evercare-hms.com' },
+    { oldEmail: 'billing_clerk@hospital.com', firstName: 'Daniel', lastName: 'Brooks', newEmail: 'daniel.brooks@evercare-hms.com' },
+    { oldEmail: 'blood_bank_tech@hospital.com', firstName: 'Nusrat', lastName: 'Sarker', newEmail: 'nusrat.sarker@evercare-hms.com' },
+    { oldEmail: 'cssd_tech@hospital.com', firstName: 'Sabrina', lastName: 'Talukder', newEmail: 'sabrina.talukder@evercare-hms.com' },
+    { oldEmail: 'quality_officer@hospital.com', firstName: 'Fariha', lastName: 'Biswas', newEmail: 'fariha.biswas@evercare-hms.com' },
+    { oldEmail: 'staff@hospital.com', firstName: 'Ethan', lastName: 'Morgan', newEmail: 'ethan.morgan@evercare-hms.com' },
+  ];
+  let updatedEmpEmails = 0;
+  for (const item of nurseEmailUpdates) {
+    const taken = await prisma.employee.findUnique({ where: { email: item.newEmail }, select: { id: true } });
+    if (taken) continue;
+    const emp = await prisma.employee.findFirst({
+      where: {
+        OR: [
+          { email: item.oldEmail },
+          { firstName: item.firstName, lastName: item.lastName, email: item.oldEmail },
+        ],
+      },
+      select: { id: true, email: true },
+    });
+    if (!emp || emp.email === item.newEmail) continue;
+    await prisma.employee.update({
+      where: { id: emp.id },
+      data: { email: item.newEmail },
+    });
+    updatedEmpEmails += 1;
+  }
+  console.log(`  updated generic employee emails: ${updatedEmpEmails}`);
+
+  // 7) Ensure all PregnancyRecord rows are linked to FEMALE patients (replace Samiul Rahman / any male)
+  const allPregs = await prisma.pregnancyRecord.findMany({ orderBy: { createdAt: 'asc' } });
+  const usedPregPatientIds = new Set(allPregs.map((p) => p.patientId));
+  const femalePool = await prisma.patient.findMany({
+    where: { deletedAt: null, gender: 'FEMALE' },
+    orderBy: { patientCode: 'asc' },
+    select: { id: true, firstName: true, lastName: true },
+  });
+  const patientGenderMap = new Map(
+    (await prisma.patient.findMany({
+      where: { id: { in: Array.from(usedPregPatientIds) } },
+      select: { id: true, gender: true },
+    })).map((p) => [p.id, p.gender]),
+  );
+  let fixedPregs = 0;
+  for (const pr of allPregs) {
+    if (patientGenderMap.get(pr.patientId) === 'FEMALE') continue;
+    const replacement = femalePool.find((fp) => !usedPregPatientIds.has(fp.id));
+    if (!replacement) break;
+    await prisma.pregnancyRecord.update({
+      where: { id: pr.id },
+      data: { patientId: replacement.id },
+    });
+    usedPregPatientIds.add(replacement.id);
+    fixedPregs += 1;
+  }
+  console.log(`  fixed male pregnancy records: ${fixedPregs}`);
+
+  // 8) Ensure Amina Islam and Rohan Das have active ADMITTED bed assignments for Nursing Station subtitles
+  const nursingTargets = [
+    { firstName: 'Amina', lastName: 'Islam', bedNumber: 'B-07', diagnosis: 'Post-observation respiratory care' },
+    { firstName: 'Rohan', lastName: 'Das', bedNumber: 'B-08', diagnosis: 'Acute gastroenteritis & IV rehydration' },
+  ];
+  let nursingBedsAssigned = 0;
+  const existingAdmCount = await prisma.admission.count();
+  let admSeq = existingAdmCount + 1;
+  for (const target of nursingTargets) {
+    const pt = await prisma.patient.findFirst({
+      where: { firstName: target.firstName, lastName: target.lastName, deletedAt: null },
+      select: { id: true },
+    });
+    if (!pt) continue;
+    const activeAdm = await prisma.admission.findFirst({ where: { patientId: pt.id, status: 'ADMITTED' } });
+    if (activeAdm) continue;
+    const bed = await prisma.bed.findFirst({ where: { bedNumber: target.bedNumber } });
+    if (!bed) continue;
+    const dischargedAdm = await prisma.admission.findFirst({ where: { patientId: pt.id }, orderBy: { admittedAt: 'desc' } });
+    if (dischargedAdm) {
+      await prisma.admission.update({
+        where: { id: dischargedAdm.id },
+        data: { status: 'ADMITTED', dischargedAt: null, bedId: bed.id },
+      });
+    } else {
+      const code = `ADM-${String(admSeq++).padStart(4, '0')}`;
+      await prisma.admission.create({
+        data: {
+          admissionCode: code,
+          patientId: pt.id,
+          bedId: bed.id,
+          admittingDocId: employees[0]?.id ?? null,
+          status: 'ADMITTED',
+          diagnosis: target.diagnosis,
+        },
+      });
+    }
+    await prisma.bed.update({ where: { id: bed.id }, data: { status: 'OCCUPIED' } });
+    nursingBedsAssigned += 1;
+  }
+  console.log(`  assigned nursing active beds: ${nursingBedsAssigned}`);
+
+  // 9) Blood Bank: ensure AVAILABLE units for A+, AB-, B- and sample transfusion requests
+  const extraUnits: Array<{ bagCode: string; bloodGroup: string; component: string; daysToExp: number; volumeMl: number; storageTempC: number }> = [
+    { bagCode: 'BB-2026-07', bloodGroup: 'A+', component: 'PRBC', daysToExp: 32, volumeMl: 350, storageTempC: 3.6 },
+    { bagCode: 'BB-2026-08', bloodGroup: 'AB-', component: 'FFP', daysToExp: 45, volumeMl: 250, storageTempC: -24.0 },
+    { bagCode: 'BB-2026-09', bloodGroup: 'B-', component: 'PRBC', daysToExp: 28, volumeMl: 350, storageTempC: 3.9 },
+  ];
+  let addedBloodUnits = 0;
+  for (const eu of extraUnits) {
+    const exists = await prisma.bloodUnit.findUnique({ where: { bagCode: eu.bagCode } });
+    if (exists) continue;
+    const created = await prisma.bloodUnit.create({
+      data: {
+        bagCode: eu.bagCode,
+        bloodGroup: eu.bloodGroup,
+        component: eu.component,
+        expiryDate: new Date(Date.now() + eu.daysToExp * 86400000),
+        status: 'AVAILABLE',
+      },
+    });
+    await prisma.setting.upsert({
+      where: { key: `bb_unit_meta:${created.id}` },
+      update: { value: JSON.stringify({ volumeMl: eu.volumeMl, storageTempC: eu.storageTempC }) },
+      create: { key: `bb_unit_meta:${created.id}`, value: JSON.stringify({ volumeMl: eu.volumeMl, storageTempC: eu.storageTempC }), group: 'META' },
+    });
+    addedBloodUnits += 1;
+  }
+  console.log(`  added blood units (A+/AB-/B-): ${addedBloodUnits}`);
+
+  const bbReqSetting = await prisma.setting.findUnique({ where: { key: 'bb_requests' } });
+  const existingBbReqs = bbReqSetting ? (() => { try { const v = JSON.parse(bbReqSetting.value); return Array.isArray(v) ? v : []; } catch { return []; } })() : [];
+  if (existingBbReqs.length === 0) {
+    const reqPatients = await prisma.patient.findMany({ where: { deletedAt: null }, take: 3, select: { id: true, firstName: true, lastName: true } });
+    const sampleReqs = [
+      {
+        id: 'req-seed-1',
+        patientId: reqPatients[0]?.id ?? null,
+        patientName: reqPatients[0] ? `${reqPatients[0].firstName} ${reqPatients[0].lastName}` : 'Farhana Akter',
+        bloodGroup: 'A+',
+        component: 'PRBC',
+        units: 2,
+        urgency: 'URGENT',
+        status: 'PENDING',
+        requestedAt: new Date(Date.now() - 3 * 3600000).toISOString(),
+      },
+      {
+        id: 'req-seed-2',
+        patientId: reqPatients[1]?.id ?? null,
+        patientName: reqPatients[1] ? `${reqPatients[1].firstName} ${reqPatients[1].lastName}` : 'Imran Ahmed',
+        bloodGroup: 'B-',
+        component: 'PRBC',
+        units: 1,
+        urgency: 'ROUTINE',
+        status: 'PENDING',
+        requestedAt: new Date(Date.now() - 18 * 3600000).toISOString(),
+      },
+    ];
+    await prisma.setting.upsert({
+      where: { key: 'bb_requests' },
+      update: { value: JSON.stringify(sampleReqs) },
+      create: { key: 'bb_requests', value: JSON.stringify(sampleReqs), group: 'META' },
+    });
+    console.log(`  seeded bb_requests: ${sampleReqs.length}`);
+  } else {
+    console.log(`  skip bb_requests (already ${existingBbReqs.length})`);
+  }
 }
 
 main()

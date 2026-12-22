@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Activity, ArrowRight, CheckCircle2, Clock, DollarSign, FileDown, TrendingUp } from 'lucide-react';
+import { Activity, ArrowRight, CheckCircle2, Clock, FileDown, TrendingUp, Wallet } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { apiFetch } from '../../lib/api';
 import { Badge, Button, Card, Input } from '../../components/ui/Primitives';
@@ -69,7 +69,7 @@ export function RcmPage() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-4 flex items-center gap-3"><DollarSign className="h-5 w-5 text-emerald-600 shrink-0" /><div><p className="text-xs text-slate-500">Total Billed / Collected</p><p className="text-lg font-bold">{fmtCurrency(totals.totalBilled)}</p><p className="text-xs text-emerald-600">Collected: {fmtCurrency(totals.totalCollected)} ({totals.collectionRate}%)</p></div></Card>
+        <Card className="p-4 flex items-center gap-3"><Wallet className="h-5 w-5 text-emerald-600 shrink-0" /><div><p className="text-xs text-slate-500">Total Billed / Collected</p><p className="text-lg font-bold">{fmtCurrency(totals.totalBilled)}</p><p className="text-xs text-emerald-600">Collected: {fmtCurrency(totals.totalCollected)} ({totals.collectionRate}%)</p></div></Card>
         <Card className="p-4 flex items-center gap-3"><Clock className="h-5 w-5 text-amber-600 shrink-0" /><div><p className="text-xs text-slate-500">Days in AR</p><p className="text-2xl font-bold">{totals.daysInAr}d</p><p className="text-xs text-slate-500">Open AR: {fmtCurrency(totals.totalOutstanding)}</p></div></Card>
         <Card className="p-4 flex items-center gap-3"><CheckCircle2 className="h-5 w-5 text-teal-600 shrink-0" /><div><p className="text-xs text-slate-500">Clean Claim Rate</p><p className="text-2xl font-bold text-teal-600">{totals.cleanClaimRate}%</p><p className="text-xs text-slate-500">{totals.totalClaims} total claim(s)</p></div></Card>
         <Card className="p-4 flex items-center gap-3"><Activity className="h-5 w-5 text-rose-600 shrink-0" /><div><p className="text-xs text-slate-500">Denial Rate</p><p className="text-2xl font-bold text-rose-600">{totals.denialRate}%</p><p className="text-xs text-slate-500">Approved: {fmtCurrency(totals.totalApproved)}</p></div></Card>

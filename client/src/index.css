@@ -3,10 +3,15 @@
 @tailwind utilities;
 
 body {
-  font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', 'Hind Siliguri', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-mono,
+html:lang(bn) .font-mono {
+  font-family: 'Noto Sans Bengali', 'Hind Siliguri', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 html:lang(bn) body {
-  font-family: 'Noto Sans Bengali', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Noto Sans Bengali', 'Hind Siliguri', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   line-height: 1.55;
 }

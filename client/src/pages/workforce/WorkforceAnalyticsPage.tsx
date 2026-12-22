@@ -185,7 +185,7 @@ export function WorkforceAnalyticsPage() {
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Attendance &amp; Overtime Trend ({days} days)</h2>
                 <p className="text-xs text-slate-500">Daily present, late, and leave counts overlaid with total overtime hours</p>
               </div>
-              <Link to="/training" className="text-xs text-emerald-600 hover:underline">Training →</Link>
+              <Link to="/attendance" className="text-xs text-emerald-600 hover:underline">Attendance →</Link>
             </div>
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">

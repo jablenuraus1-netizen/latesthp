@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, DollarSign, FileDown, Pencil, Plus, Search, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
+import { Building2, FileDown, Pencil, Plus, Search, Trash2, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '../../lib/api';
 import { Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
@@ -88,7 +88,7 @@ export function CostBudgetingPage() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-4 flex items-center gap-3"><DollarSign className="h-5 w-5 text-blue-600 shrink-0" /><div><p className="text-xs text-slate-500">Total Allocated</p><p className="text-xl font-bold">{fmtCurrency(kpis.allocated)}</p></div></Card>
+        <Card className="p-4 flex items-center gap-3"><Wallet className="h-5 w-5 text-blue-600 shrink-0" /><div><p className="text-xs text-slate-500">Total Allocated</p><p className="text-xl font-bold">{fmtCurrency(kpis.allocated)}</p></div></Card>
         <Card className="p-4 flex items-center gap-3"><TrendingDown className="h-5 w-5 text-amber-600 shrink-0" /><div><p className="text-xs text-slate-500">Total Spent</p><p className="text-xl font-bold text-amber-600">{fmtCurrency(kpis.spent)}</p></div></Card>
         <Card className="p-4 flex items-center gap-3"><TrendingUp className="h-5 w-5 text-emerald-600 shrink-0" /><div><p className="text-xs text-slate-500">Remaining Balance</p><p className={`text-xl font-bold ${kpis.remaining >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{fmtCurrency(kpis.remaining)}</p></div></Card>
         <Card className="p-4 flex items-center gap-3"><Building2 className="h-5 w-5 text-indigo-600 shrink-0" /><div><p className="text-xs text-slate-500">Overall Utilization</p><p className="text-xl font-bold">{kpis.util}%</p></div></Card>

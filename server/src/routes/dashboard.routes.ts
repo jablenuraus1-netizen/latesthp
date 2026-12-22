@@ -112,4 +112,120 @@ router.get('/summary', async (_req: AuthRequest, res) => {
   });
 });
 
+router.get('/operations', async (_req: AuthRequest, res) => {
+  const [
+    wards,
+    emergencyCases,
+    theaters,
+    surgeries,
+    ambulances,
+    pendingLabOrders,
+    pendingRadiologyOrders,
+    activeAdmissionsCount,
+  ] = await Promise.all([
+    prisma.ward.findMany({
+      orderBy: { name: 'asc' },
+      include: {
+        beds: {
+          orderBy: { bedNumber: 'asc' },
+          select: { id: true, bedNumber: true, status: true },
+        },
+      },
+    }),
+    prisma.emergencyCase.findMany({
+      where: { status: { in: ['WAITING', 'TRIAGED', 'IN_TREATMENT'] } },
+      orderBy: { arrivedAt: 'desc' },
+      take: 12,
+    }),
+    prisma.operatingTheater.findMany({
+      orderBy: { name: 'asc' },
+    }),
+    prisma.surgery.findMany({
+      where: { status: { in: ['SCHEDULED', 'IN_PROGRESS'] } },
+      orderBy: { scheduledAt: 'asc' },
+      take: 10,
+      include: {
+        patient: { select: { firstName: true, lastName: true, patientCode: true } },
+        theater: { select: { name: true, specialty: true } },
+      },
+    }),
+    prisma.ambulance.findMany({
+      orderBy: { plateNumber: 'asc' },
+    }),
+    prisma.labOrder.findMany({
+      where: { status: { in: ['ORDERED', 'COLLECTED', 'PROCESSING'] } },
+      orderBy: { orderedAt: 'asc' },
+      take: 10,
+      include: {
+        patient: { select: { firstName: true, lastName: true, patientCode: true } },
+        items: { select: { id: true } },
+      },
+    }),
+    prisma.radiologyOrder.findMany({
+      where: { status: { in: ['ORDERED', 'SCHEDULED', 'PERFORMED'] } },
+      orderBy: { createdAt: 'asc' },
+      take: 10,
+      include: {
+        patient: { select: { firstName: true, lastName: true, patientCode: true } },
+      },
+    }),
+    prisma.admission.count({ where: { status: 'ADMITTED' } }),
+  ]);
+
+  const triageOrder: Record<string, number> = { RED: 0, ORANGE: 1, YELLOW: 2, GREEN: 3, BLACK: 4 };
+  const sortedEmergency = [...emergencyCases].sort(
+    (a, b) => (triageOrder[a.triageLevel] ?? 9) - (triageOrder[b.triageLevel] ?? 9),
+  );
+
+  const wardBreakdown = wards.map((w) => {
+    const occupied = w.beds.filter((b) => b.status === 'OCCUPIED').length;
+    const available = w.beds.filter((b) => b.status === 'AVAILABLE').length;
+    const turnover = w.beds.filter((b) => b.status === 'CLEANING' || b.status === 'MAINTENANCE' || b.status === 'RESERVED').length;
+    const total = w.beds.length;
+    return {
+      id: w.id,
+      name: w.name,
+      wardType: w.wardType,
+      floor: w.floor,
+      capacity: w.capacity,
+      totalBeds: total,
+      occupied,
+      available,
+      turnover,
+      occupancyPct: total > 0 ? Math.round((occupied / total) * 100) : 0,
+    };
+  });
+
+  const totalBeds = wardBreakdown.reduce((acc, w) => acc + w.totalBeds, 0);
+  const occupiedBeds = wardBreakdown.reduce((acc, w) => acc + w.occupied, 0);
+  const availableBeds = wardBreakdown.reduce((acc, w) => acc + w.available, 0);
+  const turnoverBeds = wardBreakdown.reduce((acc, w) => acc + w.turnover, 0);
+
+  return ok(res, {
+    kpis: {
+      totalBeds,
+      occupiedBeds,
+      availableBeds,
+      turnoverBeds,
+      activeAdmissions: activeAdmissionsCount,
+      erActive: sortedEmergency.length,
+      erCritical: sortedEmergency.filter((e) => e.triageLevel === 'RED' || e.triageLevel === 'ORANGE').length,
+      otActive: surgeries.length,
+      otInUse: theaters.filter((t) => t.status === 'IN_USE').length,
+      otTotal: theaters.length,
+      ambulancesAvailable: ambulances.filter((a) => a.status === 'AVAILABLE').length,
+      ambulancesTotal: ambulances.length,
+      labBacklog: pendingLabOrders.length,
+      radBacklog: pendingRadiologyOrders.length,
+    },
+    wardBreakdown,
+    emergencyQueue: sortedEmergency,
+    theaters,
+    surgeries,
+    ambulances,
+    pendingLabOrders,
+    pendingRadiologyOrders,
+  });
+});
+
 export default router;

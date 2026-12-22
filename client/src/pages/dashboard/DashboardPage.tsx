@@ -123,6 +123,13 @@ export function DashboardPage() {
     label: fmtEnum(b.name),
     pct: bedTotal > 0 ? Math.round((Number(b.value || 0) / bedTotal) * 100) : 0,
   }));
+  const maxBedValue = Math.max(bedTotal, ...bedRows.map((b) => Number(b.value || 0)), 3);
+  const bedTickStep = Math.max(3, Math.ceil(maxBedValue / 5 / 3) * 3);
+  const bedYAxisMax = Math.ceil(maxBedValue / bedTickStep) * bedTickStep;
+  const bedYAxisTicks = Array.from(
+    { length: Math.floor(bedYAxisMax / bedTickStep) + 1 },
+    (_, i) => i * bedTickStep,
+  );
 
   return (
     <div className="space-y-6">
@@ -266,7 +273,7 @@ export function DashboardPage() {
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 {t('Bed Availability (Occupied vs Available)')}
               </h3>
-              <span className="text-xs text-slate-500 tabular-nums">{t(`${bedTotal} beds`)}</span>
+              <span className="text-xs text-slate-500 tabular-nums whitespace-nowrap shrink-0">{t(`${bedTotal} beds`)}</span>
             </div>
             <div className="flex flex-wrap gap-3 text-xs text-slate-600 dark:text-slate-300 mb-2">
               {bedRows.map((b) => (
@@ -284,7 +291,12 @@ export function DashboardPage() {
                 <BarChart data={bedRows} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                   <XAxis dataKey="label" tick={{ fontSize: 12 }} />
-                  <YAxis tick={{ fontSize: 12 }} allowDecimals={false} />
+                  <YAxis
+                    tick={{ fontSize: 12 }}
+                    allowDecimals={false}
+                    domain={[0, bedYAxisMax]}
+                    ticks={bedYAxisTicks}
+                  />
                   <Tooltip
                     formatter={(value: number | string) => {
                       const num = Number(value);

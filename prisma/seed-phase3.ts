@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '../server/generated/prisma';
 
 const prisma = new PrismaClient();
 
@@ -279,6 +279,12 @@ async function main() {
 
   // 6. Maternity / Antenatal (Varied LMP/EDD per patient!)
   if ((await prisma.pregnancyRecord.count()) === 0) {
+    const femalePatients = await prisma.patient.findMany({
+      where: { deletedAt: null, gender: 'FEMALE' },
+      orderBy: { patientCode: 'asc' },
+      select: { id: true },
+      take: 10,
+    });
     const pregs = [
       { lmpDaysAgo: 98, g: 1, p: 0, highRisk: false, risk: '', usg: '12wk NT scan normal; CRL matches dates.', bp: '112/72', wt: 59, fhr: 152, fh: 14, pres: 'Cephalic', note: 'Morning nausea improving; folic acid & iron continued.' },
       { lmpDaysAgo: 154, g: 2, p: 1, highRisk: false, risk: '', usg: '20wk anomaly scan normal; posterior placenta.', bp: '118/76', wt: 64.5, fhr: 144, fh: 22, pres: 'Cephalic', note: 'Good fetal movement; anatomy normal.' },
@@ -289,8 +295,9 @@ async function main() {
       const m = pregs[i];
       const lmp = new Date(Date.now() - m.lmpDaysAgo * 86400000);
       const edd = new Date(lmp.getTime() + 280 * 86400000);
+      const femaleId = femalePatients[i % Math.max(1, femalePatients.length)]?.id ?? pid(i + 4);
       const pr = await prisma.pregnancyRecord.create({
-        data: { patientId: pid(i + 4), lmpDate: lmp, eddDate: edd, gravida: m.g, para: m.p, status: 'ACTIVE' },
+        data: { patientId: femaleId, lmpDate: lmp, eddDate: edd, gravida: m.g, para: m.p, status: 'ACTIVE' },
       });
       await setMeta('preg_meta', pr.id, { highRisk: m.highRisk, riskFactors: m.risk || undefined, ultrasoundLog: m.usg });
       const v = await prisma.antenatalVisit.create({

@@ -7,6 +7,7 @@ import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { ProfilePage } from './pages/auth/ProfilePage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
+import { OperationsOverviewPage } from './pages/dashboard/OperationsOverviewPage';
 import { EmployeesPage } from './pages/employees/EmployeesPage';
 import { DepartmentsPage } from './pages/departments/DepartmentsPage';
 import { AttendancePage } from './pages/attendance/AttendancePage';
@@ -83,7 +84,7 @@ export default function App() {
           <Route path="/register" element={<RegisterPage />} />
           <Route element={<Protected><AppLayout /></Protected>}>
             <Route path="/" element={<RoleLandingRoute />} />
-            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/dashboard" element={<OperationsOverviewPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/employees" element={<EmployeesPage />} />
             <Route path="/departments" element={<DepartmentsPage />} />

@@ -32,6 +32,9 @@ export const MODULES_BN: Record<string, string> = {
   // Core Platform & Portals
   'Evercare HMS': 'এভারকেয়ার এইচএমএস',
   'All 86 Modules Live': '৮৬টি মডিউল সক্রিয়',
+  'Modules Live': 'টি মডিউল সক্রিয়',
+  'Collapse sidebar': 'সাইডবার সংকুচিত করুন',
+  'Expand sidebar': 'সাইডবার প্রসারিত করুন',
   'Enterprise Hospital Management System': 'এন্টারপ্রাইজ হাসপাতাল ব্যবস্থাপনা সিস্টেম',
   'Dashboard': 'ড্যাশবোর্ড',
   'Executive Dashboard': 'নির্বাহী ড্যাশবোর্ড',
@@ -364,6 +367,7 @@ export const STATUS_BN: Record<string, string> = {
   'Declined': 'প্রত্যাখ্যাত',
   'Completed': 'সম্পন্ন',
   'Complete': 'সম্পন্ন',
+  'Dispensed': 'প্রদানকৃত',
   'Critical': 'সংকটাপন্ন',
   'High': 'উচ্চ ঝুঁকি',
   'Moderate': 'মধ্যম',

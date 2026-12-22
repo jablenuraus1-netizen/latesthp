@@ -207,17 +207,17 @@ export function CredentialingPage() {
             ) : filteredCreds.length === 0 ? (
               <p className="p-6 text-sm text-slate-500">No credentials match your filters.</p>
             ) : (
-              <table className="w-full text-sm text-left border-collapse">
+              <table className="w-full text-xs text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
-                    <th className="px-3.5 py-2.5">Employee</th>
-                    <th className="px-3.5 py-2.5">Department</th>
-                    <th className="px-3.5 py-2.5">Credential</th>
-                    <th className="px-3.5 py-2.5">Issuer &amp; License #</th>
-                    <th className="px-3.5 py-2.5">Issued</th>
-                    <th className="px-3.5 py-2.5">Expiry / Alert</th>
-                    <th className="px-3.5 py-2.5">Verification</th>
-                    <th className="px-3.5 py-2.5 text-right">Action</th>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
+                    <th className="px-2 py-2">Employee</th>
+                    <th className="px-2 py-2">Department</th>
+                    <th className="px-2 py-2">Credential</th>
+                    <th className="px-2 py-2">Issuer &amp; License #</th>
+                    <th className="px-2 py-2">Issued</th>
+                    <th className="px-2 py-2">Expiry</th>
+                    <th className="px-2 py-2">Verification</th>
+                    <th className="px-2 py-2 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -226,13 +226,13 @@ export function CredentialingPage() {
                     const expiringSoon = c.daysToExpiry !== null && c.daysToExpiry >= 0 && c.daysToExpiry <= 60;
                     return (
                       <tr key={c.id} className="border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                        <td className="px-3.5 py-2.5 font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                        <td className="px-2 py-2 font-medium text-slate-900 dark:text-slate-100 max-w-[120px] leading-tight">
                           {c.employeeName}
                         </td>
-                        <td className="px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300">{c.departmentName}</td>
-                        <td className="px-3.5 py-2.5">
-                          <div className="flex items-center gap-1.5 font-medium">
-                            <Award className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+                        <td className="px-2 py-2 text-xs text-slate-600 dark:text-slate-300 leading-tight">{c.departmentName}</td>
+                        <td className="px-2 py-2 max-w-[175px]">
+                          <div className="flex items-start gap-1.5 font-medium leading-tight">
+                            <Award className="h-3.5 w-3.5 text-indigo-600 shrink-0 mt-0.5" />
                             <span>{c.name}</span>
                           </div>
                           {c.fileName && (
@@ -241,12 +241,12 @@ export function CredentialingPage() {
                             </span>
                           )}
                         </td>
-                        <td className="px-3.5 py-2.5 text-xs">
+                        <td className="px-2 py-2 text-[11px] leading-tight">
                           <div className="font-medium text-slate-700 dark:text-slate-300">{c.issuer}</div>
                           <div className="font-mono text-slate-500">{c.licenseNumber}</div>
                         </td>
-                        <td className="px-3.5 py-2.5 text-xs whitespace-nowrap">{fmtDateOnly(c.issueDate)}</td>
-                        <td className="px-3.5 py-2.5 text-xs whitespace-nowrap">
+                        <td className="px-2 py-2 text-[11px] whitespace-nowrap">{fmtDateOnly(c.issueDate)}</td>
+                        <td className="px-2 py-2 text-[11px] whitespace-nowrap">
                           <div>{fmtDateOnly(c.expiryDate)}</div>
                           {expired && (
                             <Badge tone="rose" className="mt-0.5 text-[10px] py-0 px-1.5 gap-1">
@@ -259,13 +259,13 @@ export function CredentialingPage() {
                             </Badge>
                           )}
                         </td>
-                        <td className="px-3.5 py-2.5 text-xs">
+                        <td className="px-2 py-2 text-xs">
                           {c.verified ? (
                             <div className="space-y-0.5">
                               <Badge tone="emerald" className="gap-1">
                                 <ShieldCheck className="h-3 w-3" /> Verified
                               </Badge>
-                              <div className="text-[11px] text-slate-500 truncate max-w-[160px]" title={c.verifiedBy}>
+                              <div className="text-[11px] text-slate-500 break-all leading-tight">
                                 {c.verifiedBy}
                               </div>
                             </div>
@@ -273,15 +273,16 @@ export function CredentialingPage() {
                             <Badge tone="amber">Pending</Badge>
                           )}
                         </td>
-                        <td className="px-3.5 py-2.5 text-right">
+                        <td className="px-2 py-2 text-right whitespace-nowrap">
                           {!c.verified && (
                             <Button
                               variant="secondary"
-                              className="px-2.5 py-1 text-xs border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                              title="Verify & Approve"
+                              className="px-2 py-1 text-xs border-emerald-300 text-emerald-700 hover:bg-emerald-50 whitespace-nowrap"
                               disabled={verifyMut.isPending}
                               onClick={() => verifyMut.mutate(c.id)}
                             >
-                              <CheckCircle2 className="h-3 w-3" /> Verify &amp; Approve
+                              <CheckCircle2 className="h-3 w-3" /> Verify
                             </Button>
                           )}
                         </td>

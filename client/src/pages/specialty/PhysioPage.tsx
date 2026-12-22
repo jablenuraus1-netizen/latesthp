@@ -129,9 +129,16 @@ export function PhysioPage() {
     onError: (e: any) => toast.error(e?.message || 'Failed to delete session'),
   });
 
-  const avgReduction = rows.length > 0
-    ? (rows.reduce((s, r) => s + (Number(r.vasPre ?? 0) - Number(r.vasPost ?? 0)), 0) / rows.length).toFixed(1)
-    : '0.0';
+  const rawAvgDrop = rows.length > 0
+    ? rows.reduce((s, r) => s + (Number(r.vasPre ?? 0) - Number(r.vasPost ?? 0)), 0) / rows.length
+    : null;
+  const avgDropLabel = isLoading
+    ? '—'
+    : rawAvgDrop === null || Math.abs(rawAvgDrop) < 0.05
+      ? '0.0'
+      : rawAvgDrop > 0
+        ? `-${rawAvgDrop.toFixed(1)}`
+        : `+${Math.abs(rawAvgDrop).toFixed(1)}`;
 
   return (
     <div className="space-y-5">
@@ -152,7 +159,7 @@ export function PhysioPage() {
         <Card className="p-4"><p className="text-xs font-medium text-slate-500">Total Sessions</p><p className="text-2xl font-bold mt-1">{rows.length}</p></Card>
         <Card className="p-4"><p className="text-xs font-medium text-emerald-600">Attended</p><p className="text-2xl font-bold text-emerald-600 mt-1">{rows.filter((r) => r.attendanceStatus === 'ATTENDED').length}</p></Card>
         <Card className="p-4"><p className="text-xs font-medium text-blue-600">Scheduled</p><p className="text-2xl font-bold text-blue-600 mt-1">{rows.filter((r) => r.attendanceStatus === 'SCHEDULED').length}</p></Card>
-        <Card className="p-4"><p className="text-xs font-medium text-teal-600">Avg VAS Pain Drop</p><p className="text-2xl font-bold text-teal-600 mt-1">-{avgReduction}</p><p className="text-[11px] text-slate-500">Points (0–10 scale)</p></Card>
+        <Card className="p-4"><p className="text-xs font-medium text-teal-600">Avg VAS Pain Drop</p><p className="text-2xl font-bold text-teal-600 mt-1">{avgDropLabel}</p><p className="text-[11px] text-slate-500">Points (0–10 scale)</p></Card>
       </div>
 
       {/* Filters */}
@@ -175,16 +182,16 @@ export function PhysioPage() {
         {isLoading ? (
           <p className="p-6 text-sm text-slate-500">Loading physiotherapy sessions...</p>
         ) : (
-          <table className="w-full text-sm text-left border-collapse">
+          <table className="w-full text-xs text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
-                <th className="px-3.5 py-2.5">Patient / Session</th>
-                <th className="px-3.5 py-2.5">Therapist (Staff)</th>
-                <th className="px-3.5 py-2.5">Treatment Plan &amp; Outcome</th>
-                <th className="px-3.5 py-2.5">VAS Pain / ROM</th>
-                <th className="px-3.5 py-2.5">Home Exercise Plan</th>
-                <th className="px-3.5 py-2.5">Attendance</th>
-                <th className="px-3.5 py-2.5 text-right">Actions</th>
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
+                <th className="px-2 py-2">Patient / Session</th>
+                <th className="px-2 py-2">Therapist</th>
+                <th className="px-2 py-2">Plan &amp; Outcome</th>
+                <th className="px-2 py-2">VAS / ROM</th>
+                <th className="px-2 py-2">Home Exercise</th>
+                <th className="px-2 py-2">Attendance</th>
+                <th className="px-2 py-2 text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -192,39 +199,39 @@ export function PhysioPage() {
                 const drop = Number(r.vasPre ?? 0) - Number(r.vasPost ?? 0);
                 return (
                   <tr key={r.id} className="border-b border-slate-100 dark:border-slate-800/60 align-top">
-                    <td className="px-3.5 py-3">
-                      <div className="font-medium">{r.patientName}</div>
-                      <div className="text-[11px] text-slate-500 mt-0.5 whitespace-nowrap">
-                        {fmtDateTime(r.sessionAt)} · {r.durationMin} min
+                    <td className="px-2 py-2 leading-tight">
+                      <div className="font-medium text-slate-900 dark:text-slate-100">{r.patientName}</div>
+                      <div className="text-[10px] text-slate-500 mt-0.5">
+                        {fmtDateTime(r.sessionAt)} · {r.durationMin}m
                       </div>
-                      <div className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
-                        Session {r.sessionNumber} / {r.totalSessions}
+                      <div className="text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
+                        S{r.sessionNumber}/{r.totalSessions}
                       </div>
                     </td>
-                    <td className="px-3.5 py-3 text-xs whitespace-nowrap">
+                    <td className="px-2 py-2 text-[11px] max-w-[115px] leading-tight">
                       <div className="font-semibold text-slate-800 dark:text-slate-200">{r.therapistName}</div>
                       <div className="text-slate-500">{r.therapistDesignation}</div>
                     </td>
-                    <td className="px-3.5 py-3 text-xs max-w-[240px] space-y-1">
+                    <td className="px-2 py-2 text-[11px] max-w-[170px] space-y-0.5 leading-tight">
                       <div className="font-medium text-slate-900 dark:text-slate-100">{r.plan}</div>
                       <div className="text-slate-600 dark:text-slate-400">{r.outcome || 'Ongoing reassessment'}</div>
                     </td>
-                    <td className="px-3.5 py-3 text-xs whitespace-nowrap space-y-1">
-                      <div className="flex items-center gap-1.5 font-mono">
-                        <Activity className="h-3.5 w-3.5 text-emerald-600" />
-                        <span>VAS {r.vasPre} → {r.vasPost}</span>
+                    <td className="px-2 py-2 text-[11px] space-y-1 max-w-[150px] leading-tight">
+                      <div className="flex items-center gap-1 font-mono flex-wrap">
+                        <Activity className="h-3 w-3 text-emerald-600 shrink-0" />
+                        <span>{r.vasPre}→{r.vasPost}</span>
                         <Badge tone={drop > 0 ? 'emerald' : 'amber'}>{drop > 0 ? `-${drop}` : drop}</Badge>
                       </div>
                       <div className="text-slate-600 dark:text-slate-300">{r.romMetric || 'Functional ROM improving'}</div>
                     </td>
-                    <td className="px-3.5 py-3 text-xs max-w-[220px] text-slate-600 dark:text-slate-300">
+                    <td className="px-2 py-2 text-[11px] max-w-[150px] text-slate-600 dark:text-slate-300 leading-tight">
                       {r.homeExercisePlan || '—'}
                     </td>
-                    <td className="px-3.5 py-3">
+                    <td className="px-2 py-2 whitespace-nowrap">
                       <Select
                         value={r.attendanceStatus}
                         onChange={(e) => patchMut.mutate({ id: r.id, payload: { attendanceStatus: e.target.value } })}
-                        className="text-xs py-1 px-2 w-32"
+                        className="text-[11px] py-1 px-1.5 w-[104px]"
                       >
                         <option value="ATTENDED">Attended</option>
                         <option value="CANCELLED">Cancelled</option>
@@ -235,10 +242,10 @@ export function PhysioPage() {
                         <Badge tone={ATT_TONE[r.attendanceStatus] ?? 'neutral'}>{fmtEnum(r.attendanceStatus)}</Badge>
                       </div>
                     </td>
-                    <td className="px-3.5 py-3 text-right whitespace-nowrap">
+                    <td className="px-2 py-2 text-right whitespace-nowrap">
                       <div className="inline-flex gap-1">
-                        <Button variant="secondary" className="px-2.5 py-1 text-xs" onClick={() => setSelected(r)}>Details</Button>
-                        <Button variant="ghost" className="px-2 py-1 text-xs text-rose-600" onClick={() => setDeleteTarget(r)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                        <Button variant="secondary" className="px-2 py-1 text-[11px]" onClick={() => setSelected(r)}>Details</Button>
+                        <Button variant="ghost" className="px-1.5 py-1 text-[11px] text-rose-600" onClick={() => setDeleteTarget(r)}><Trash2 className="h-3.5 w-3.5" /></Button>
                       </div>
                     </td>
                   </tr>

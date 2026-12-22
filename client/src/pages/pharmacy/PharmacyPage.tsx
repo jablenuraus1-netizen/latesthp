@@ -43,6 +43,7 @@ export function PharmacyPage() {
 
   const { data: medicines = [], isLoading } = useQuery<any[]>({ queryKey: ['pharmacy-medicines'], queryFn: () => apiFetch('/pharmacy/medicines') });
   const { data: movements = [] } = useQuery<any[]>({ queryKey: ['pharmacy-movements'], queryFn: () => apiFetch('/pharmacy/movements') });
+  const { data: expiringBatches = [] } = useQuery<any[]>({ queryKey: ['inventory-expiring'], queryFn: () => apiFetch('/inventory/expiring?days=120') });
 
   const categories = useMemo(() => sortByNameAsc(Array.from(new Set(medicines.map((m) => m.category).filter(Boolean)))), [medicines]);
 
@@ -51,7 +52,7 @@ export function PharmacyPage() {
     return medicines.map((m) => {
       const batches = [...(m.batches ?? [])].sort((a, b) => new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime());
       const totalQty = batches.reduce((s, b) => s + Number(b.quantity), 0);
-      const earliest = batches.find((b) => b.quantity > 0) ?? batches[0] ?? null;
+      const earliest = batches.find((b) => b.quantity > 0) ?? null;
       const daysToExpiry = earliest ? Math.ceil((new Date(earliest.expiryDate).getTime() - now) / 86400000) : null;
       return { ...m, batches, totalQty, earliest, daysToExpiry };
     });
@@ -60,9 +61,11 @@ export function PharmacyPage() {
   const kpis = useMemo(() => {
     const totalUnits = enriched.reduce((s, m) => s + m.totalQty, 0);
     const lowStock = enriched.filter((m) => m.totalQty <= m.reorderLevel).length;
-    const expiringSoon = enriched.filter((m) => m.batches.some((b: any) => b.quantity > 0 && Math.ceil((new Date(b.expiryDate).getTime() - Date.now()) / 86400000) <= 90)).length;
-    return { count: enriched.length, totalUnits, lowStock, expiringSoon };
-  }, [enriched]);
+    const exp90Batches = expiringBatches.filter((b: any) => b.daysLeft <= 90);
+    const expiringSoon = exp90Batches.length;
+    const expiringMeds = new Set(exp90Batches.map((b: any) => b.medicineId)).size;
+    return { count: enriched.length, totalUnits, lowStock, expiringSoon, expiringMeds };
+  }, [enriched, expiringBatches]);
 
   const filteredMeds = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -165,7 +168,7 @@ export function PharmacyPage() {
         <Card className="p-4 flex items-center gap-3"><Pill className="h-5 w-5 text-emerald-600" /><div><p className="text-xs text-slate-500">Catalog Items</p><p className="text-xl font-bold">{kpis.count}</p></div></Card>
         <Card className="p-4 flex items-center gap-3"><Boxes className="h-5 w-5 text-blue-600" /><div><p className="text-xs text-slate-500">Total Units</p><p className="text-xl font-bold">{kpis.totalUnits.toLocaleString()}</p></div></Card>
         <Card className="p-4 flex items-center gap-3"><AlertTriangle className="h-5 w-5 text-amber-600" /><div><p className="text-xs text-slate-500">Low / Out of Stock</p><p className="text-xl font-bold text-amber-600">{kpis.lowStock}</p></div></Card>
-        <Card className="p-4 flex items-center gap-3"><AlertTriangle className="h-5 w-5 text-rose-600" /><div><p className="text-xs text-slate-500">Expiring ≤ 90d</p><p className="text-xl font-bold text-rose-600">{kpis.expiringSoon}</p></div></Card>
+        <Card className="p-4 flex items-center gap-3"><AlertTriangle className="h-5 w-5 text-rose-600 shrink-0" /><div><p className="text-xs text-slate-500">Expiring ≤ 90d</p><p className="text-xl font-bold text-rose-600">{kpis.expiringSoon}</p><p className="text-[11px] text-slate-400">batches ({kpis.expiringMeds} meds)</p></div></Card>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -176,7 +179,7 @@ export function PharmacyPage() {
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search medicine, code, ref..." className="pl-8 w-56" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search medicine, code, ref..." className="pl-8 w-64 sm:w-72" />
           </div>
           {tab === 'medicines' && (
             <>
@@ -235,7 +238,9 @@ export function PharmacyPage() {
                           </Badge>
                         </td>
                         <td className="px-3 py-2.5 whitespace-nowrap text-xs">
-                          {m.earliest ? (
+                          {m.totalQty === 0 ? (
+                            <span className="text-slate-400">Out of stock</span>
+                          ) : m.earliest ? (
                             <div className="flex items-center gap-1.5">
                               <span>{fmtDateOnly(m.earliest.expiryDate)}</span>
                               {batchBadge(m.earliest.expiryDate)}

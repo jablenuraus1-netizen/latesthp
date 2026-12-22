@@ -212,13 +212,13 @@ export function LabPage() {
           ) : (
             <table className="w-full text-sm text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50 dark:bg-slate-900">
-                  <th className="px-3 py-2.5">Patient</th>
-                  <th className="px-3 py-2.5">Ordering Doctor</th>
-                  <th className="px-3 py-2.5">Panel Results &amp; Ref Ranges</th>
-                  <th className="px-3 py-2.5">Timestamps</th>
-                  <th className="px-3 py-2.5">Priority / Status</th>
-                  <th className="px-3 py-2.5 text-right">Actions</th>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-500 bg-slate-50 dark:bg-slate-900">
+                  <th className="px-2 py-2">Patient</th>
+                  <th className="px-2 py-2">Ordering Doctor</th>
+                  <th className="px-2 py-2">Panel Results &amp; Ref Ranges</th>
+                  <th className="px-2 py-2">Timestamps</th>
+                  <th className="px-2 py-2">Priority / Status</th>
+                  <th className="px-2 py-2 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -227,17 +227,17 @@ export function LabPage() {
                   const isCompleted = o.status === 'COMPLETED';
                   return (
                     <tr key={o.id} className="border-b border-slate-100 dark:border-slate-800/70 align-top hover:bg-slate-50/70 dark:hover:bg-slate-900/50">
-                      <td className="px-3 py-2.5 whitespace-nowrap">
-                        <div className="font-medium">{o.patient ? `${o.patient.firstName} ${o.patient.lastName}` : '—'}</div>
-                        <div className="text-xs text-slate-500">{fmtEnum(o.sampleType ?? 'BLOOD')}</div>
+                      <td className="px-2 py-2 max-w-[140px]">
+                        <div className="font-medium leading-snug">{o.patient ? `${o.patient.firstName} ${o.patient.lastName}` : '—'}</div>
+                        <div className="text-[11px] text-slate-500">{fmtEnum(o.sampleType ?? 'BLOOD')}</div>
                       </td>
-                      <td className="px-3 py-2.5 whitespace-nowrap text-xs text-slate-700 dark:text-slate-300">
+                      <td className="px-2 py-2 max-w-[130px] text-xs text-slate-700 dark:text-slate-300 leading-snug">
                         {o.orderingDoctor ? fmtDoctorName(o.orderingDoctor) : o.orderingDoctorName || '—'}
                       </td>
-                      <td className="px-3 py-2.5 min-w-[260px]">
-                        <div className="space-y-1.5">
+                      <td className="px-2 py-2 min-w-[190px]">
+                        <div className="space-y-1">
                           {(o.items ?? []).map((it: any) => (
-                            <div key={it.id} className="flex flex-wrap items-center gap-1.5 text-xs">
+                            <div key={it.id} className="flex flex-wrap items-center gap-1 text-xs leading-snug">
                               <span className="font-medium text-slate-800 dark:text-slate-200">{it.labTest?.name}:</span>
                               {it.result ? (
                                 <>
@@ -245,7 +245,7 @@ export function LabPage() {
                                     {it.result} {it.labTest?.unit ?? ''}
                                   </span>
                                   <span className="text-[11px] text-slate-400">(Ref: {it.labTest?.normalRange ?? '—'})</span>
-                                  <Badge tone={it.isAbnormal ? 'rose' : 'emerald'}>{it.isAbnormal ? 'Abnormal' : 'Normal'}</Badge>
+                                  <Badge tone={it.isAbnormal ? 'rose' : 'emerald'} className="px-2 py-0 text-[11px]">{it.isAbnormal ? 'Abnormal' : 'Normal'}</Badge>
                                 </>
                               ) : (
                                 <span className="text-slate-400 italic">Pending ({it.labTest?.normalRange ? `Ref: ${it.labTest.normalRange}` : 'Awaiting'})</span>
@@ -254,22 +254,22 @@ export function LabPage() {
                           ))}
                         </div>
                       </td>
-                      <td className="px-3 py-2.5 whitespace-nowrap text-xs text-slate-600 dark:text-slate-400">
-                        <div>Ordered: {fmtDateTime(o.orderedAt)}</div>
-                        <div>Verified: {o.verifiedAt ? fmtDateTime(o.verifiedAt) : 'Pending'}</div>
+                      <td className="px-2 py-2 text-[11px] text-slate-600 dark:text-slate-400 whitespace-nowrap leading-snug">
+                        <div>Ord: {fmtDateTime(o.orderedAt)}</div>
+                        <div>Ver: {o.verifiedAt ? fmtDateTime(o.verifiedAt) : 'Pending'}</div>
                       </td>
-                      <td className="px-3 py-2.5 whitespace-nowrap space-y-1">
-                        <div><Badge tone={priorityTone(o.priority)}>{fmtEnum(o.priority)}</Badge></div>
-                        <div><Badge tone={statusTone(o.status)}>{fmtEnum(o.status)}</Badge></div>
+                      <td className="px-2 py-2 whitespace-nowrap space-y-1">
+                        <div><Badge tone={priorityTone(o.priority)} className="px-2 py-0 text-[11px]">{fmtEnum(o.priority)}</Badge></div>
+                        <div><Badge tone={statusTone(o.status)} className="px-2 py-0 text-[11px]">{fmtEnum(o.status)}</Badge></div>
                       </td>
-                      <td className="px-3 py-2.5 whitespace-nowrap text-right">
-                        <div className="inline-flex items-center gap-1.5">
-                          <Button variant={isCompleted || hasResults ? 'secondary' : 'primary'} className="py-1 px-2.5 text-xs" onClick={() => openResults(o)}>
-                            {isCompleted || hasResults ? 'Edit/View Result' : 'Enter Result'}
+                      <td className="px-2 py-2 whitespace-nowrap text-right">
+                        <div className="inline-flex items-center gap-1">
+                          <Button variant={isCompleted || hasResults ? 'secondary' : 'primary'} className="py-1 px-2 text-xs" onClick={() => openResults(o)}>
+                            {isCompleted || hasResults ? 'View/Edit' : 'Enter'}
                           </Button>
                           <Button
                             variant="secondary"
-                            className="py-1 px-2.5 text-xs"
+                            className="py-1 px-2 text-xs"
                             disabled={!hasResults}
                             title={hasResults ? 'Download PDF report' : 'Enter results before generating PDF report'}
                             onClick={() => downloadAuthFile(`/api/lab/orders/${o.id}/pdf`, `lab-${o.orderCode}.pdf`)}
@@ -282,7 +282,7 @@ export function LabPage() {
                   );
                 })}
                 {filtered.length === 0 && (
-                  <tr><td colSpan={6} className="px-3 py-8 text-center text-sm text-slate-400">No matching lab orders found.</td></tr>
+                  <tr><td colSpan={6} className="px-2 py-8 text-center text-sm text-slate-400">No matching lab orders found.</td></tr>
                 )}
               </tbody>
             </table>

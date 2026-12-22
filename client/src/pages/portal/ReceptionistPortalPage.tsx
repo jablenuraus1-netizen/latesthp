@@ -21,6 +21,7 @@ import {
   fmtDateTime,
   fmtDoctorName,
   fmtEnum,
+  fmtQueueToken,
   getDoctorVisitFee,
   sortByNameAsc,
 } from '../../lib/utils';
@@ -274,7 +275,8 @@ export function ReceptionistPortalPage() {
       if (!q) return true;
       const pName = `${a.patient?.firstName ?? ''} ${a.patient?.lastName ?? ''} ${a.patient?.patientCode ?? ''}`.toLowerCase();
       const dName = `${a.doctor?.firstName ?? ''} ${a.doctor?.lastName ?? ''}`.toLowerCase();
-      return pName.includes(q) || dName.includes(q) || String(a.queueNumber ?? '').includes(q);
+      const token = fmtQueueToken(a.queueNumber, a.doctor).toLowerCase();
+      return pName.includes(q) || dName.includes(q) || String(a.queueNumber ?? '').includes(q) || token.includes(q);
     });
   }, [data?.queue, queueSearch, queueStatus]);
 
@@ -432,8 +434,8 @@ export function ReceptionistPortalPage() {
                 className="flex items-center justify-between gap-2.5 rounded-lg border border-slate-200 dark:border-slate-800 p-2.5 text-xs"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="h-9 w-9 rounded-lg bg-emerald-600 text-white font-mono font-bold flex items-center justify-center shrink-0 tabular-nums">
-                    #{tn(tok.queueNumber ?? '—')}
+                  <div className="min-w-[3rem] h-9 px-2 rounded-lg bg-emerald-600 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 tabular-nums whitespace-nowrap">
+                    {fmtQueueToken(tok.queueNumber, tok.doctor)}
                   </div>
                   <div className="min-w-0">
                     <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">
@@ -533,7 +535,9 @@ export function ReceptionistPortalPage() {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredQueue.slice(0, 15).map((a: any) => (
                   <tr key={a.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 pr-3 font-mono font-semibold tabular-nums">#{tn(a.queueNumber ?? '—')}</td>
+                    <td className="py-2.5 pr-3 font-mono font-semibold tabular-nums whitespace-nowrap">
+                      {fmtQueueToken(a.queueNumber, a.doctor)}
+                    </td>
                     <td className="py-2.5 pr-3">
                       <div className="flex items-center gap-2.5">
                         <Avatar src={a.patient?.photoUrl} name={`${a.patient?.firstName ?? ''} ${a.patient?.lastName ?? ''}`} size="sm" />

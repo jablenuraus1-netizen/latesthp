@@ -276,35 +276,37 @@ export function MaternityPage() {
             </div>
             {selectedPreg && <span className="text-xs text-slate-500">Filtered to {selectedPreg.patientName}</span>}
           </div>
-          <table className="w-full text-sm text-left border-collapse">
+          <table className="w-full table-fixed text-xs text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50/50 dark:bg-slate-800/30">
-                <th className="px-3.5 py-2.5">Patient</th>
-                <th className="px-3.5 py-2.5">Visit Date / GA</th>
-                <th className="px-3.5 py-2.5">Vitals &amp; FHR</th>
-                <th className="px-3.5 py-2.5">Fundal Ht / Pres.</th>
-                <th className="px-3.5 py-2.5">Clinical Notes</th>
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase text-slate-500 bg-slate-50/50 dark:bg-slate-800/30">
+                <th className="px-2 py-2 w-[18%]">Patient</th>
+                <th className="px-2 py-2 w-[17%]">Date / GA</th>
+                <th className="px-2 py-2 w-[21%]">Vitals / FHR</th>
+                <th className="px-2 py-2 w-[20%]">Fundal / Pres.</th>
+                <th className="px-2 py-2 w-[24%]">Notes</th>
               </tr>
             </thead>
             <tbody>
               {filteredVisits.map((v: any) => (
                 <tr key={v.id} className="border-b border-slate-100 dark:border-slate-800/60 align-top">
-                  <td className="px-3.5 py-2.5">
-                    <div className="font-medium">{v.patientName}</div>
+                  <td className="px-2 py-2 leading-tight break-words">
+                    <div className="font-medium text-slate-900 dark:text-slate-100">{v.patientName}</div>
                   </td>
-                  <td className="px-3.5 py-2.5 whitespace-nowrap text-xs">
+                  <td className="px-2 py-2 text-[11px] leading-tight">
                     <div className="font-medium">{fmtDateOnly(v.visitDate)}</div>
-                    <Badge tone="teal" className="mt-1">{v.gestationWeeks} weeks</Badge>
+                    <Badge tone="teal" className="mt-1 text-[10px] px-1.5 py-0">{v.gestationWeeks}w</Badge>
                   </td>
-                  <td className="px-3.5 py-2.5 text-xs font-mono whitespace-nowrap">
-                    <div>BP: {v.bloodPressure ?? '—'} · Wt: {v.weightKg ?? '—'} kg</div>
-                    <div className="text-emerald-700 dark:text-emerald-400">FHR: {v.fetalHeartRate ?? '—'} bpm</div>
+                  <td className="px-2 py-2 text-[11px] font-mono leading-tight">
+                    <div>BP {v.bloodPressure ?? '—'}</div>
+                    <div className="text-slate-500">Wt {v.weightKg ?? '—'} kg</div>
+                    <div className="text-emerald-700 dark:text-emerald-400">FHR {v.fetalHeartRate ?? '—'}</div>
                   </td>
-                  <td className="px-3.5 py-2.5 text-xs whitespace-nowrap">
-                    <div>Fundal: <strong>{v.fundalHeightCm ? `${v.fundalHeightCm} cm` : '—'}</strong></div>
-                    <div className="text-slate-500">{v.presentation ?? 'Cephalic'} · Protein: {v.urineProtein ?? 'Negative'}</div>
+                  <td className="px-2 py-2 text-[11px] leading-tight">
+                    <div>FH <strong>{v.fundalHeightCm ? `${v.fundalHeightCm} cm` : '—'}</strong></div>
+                    <div className="text-slate-500">{v.presentation ?? 'Cephalic'}</div>
+                    <div className="text-slate-500">Prot: {v.urineProtein ?? 'Neg'}</div>
                   </td>
-                  <td className="px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300 max-w-[240px]">
+                  <td className="px-2 py-2 text-[11px] text-slate-600 dark:text-slate-300 leading-tight break-words">
                     {v.notes || 'Routine antenatal assessment completed.'}
                   </td>
                 </tr>

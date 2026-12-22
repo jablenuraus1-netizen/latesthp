@@ -670,8 +670,8 @@ router.get('/nurse', requireRoles('ADMIN', 'NURSE'), async (req: AuthRequest, re
       id: actingNurse.id,
       leaveEmployeeId: currentUser?.employee?.id ?? actingNurse.id,
       employeeCode: actingNurse.employeeCode,
-      firstName: userLinkedNurse ? actingNurse.firstName : (requestedNurseId ? actingNurse.firstName : currentUser?.firstName ?? actingNurse.firstName),
-      lastName: userLinkedNurse ? actingNurse.lastName : (requestedNurseId ? actingNurse.lastName : currentUser?.lastName ?? actingNurse.lastName),
+      firstName: actingNurse.firstName,
+      lastName: actingNurse.lastName,
       designation: actingNurse.designation,
       specialization: actingNurse.specialization ?? 'Inpatient Nursing',
       licenseNumber: actingNurse.licenseNumber,
@@ -945,8 +945,20 @@ router.get('/receptionist', requireRoles('ADMIN', 'RECEPTIONIST'), async (req: A
     }),
   ]);
 
+  const nowDate = new Date();
+  const todayStart = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
+  const todayEnd = todayStart + 86400000;
+  const dateBucket = (d: Date | string) => {
+    const t = new Date(d).getTime();
+    if (t >= todayStart && t < todayEnd) return 0; // Today
+    if (t >= todayEnd) return 1; // Upcoming future
+    return 2; // Past
+  };
   const queuePriority = { CHECKED_IN: 0, IN_PROGRESS: 1, CONFIRMED: 2, SCHEDULED: 3, COMPLETED: 4, CANCELLED: 5, NO_SHOW: 6 } as Record<string, number>;
   const sortedQueue = [...appointments].sort((a, b) => {
+    const ba = dateBucket(a.scheduledAt);
+    const bb = dateBucket(b.scheduledAt);
+    if (ba !== bb) return ba - bb;
     const pa = queuePriority[a.status] ?? 9;
     const pb = queuePriority[b.status] ?? 9;
     if (pa !== pb) return pa - pb;

@@ -77,8 +77,21 @@ export function PaymentsPage() {
     const bank = payments.filter((p) => ['BANK_TRANSFER', 'MOBILE_WALLET', 'MOBILE_MONEY', 'INSURANCE'].includes(p.method)).reduce((s, p) => s + Number(p.netAmount ?? p.amount), 0);
     const todayStr = new Date().toISOString().slice(0, 10);
     const todayRows = payments.filter((p) => String(p.paidAt).slice(0, 10) === todayStr);
-    const todayNet = todayRows.reduce((s, p) => s + Number(p.netAmount ?? p.amount), 0);
-    return { gross, refunded, net: gross - refunded, cash, card, bank, todayCount: todayRows.length, todayNet };
+    const todayGross = todayRows.reduce((s, p) => s + Number(p.amount ?? 0), 0);
+    const todayRefunded = todayRows.reduce((s, p) => s + Number(p.refundedAmount ?? 0), 0);
+    const todayNet = Math.max(0, todayGross - todayRefunded);
+    return {
+      gross,
+      refunded,
+      net: Math.max(0, gross - refunded),
+      cash,
+      card,
+      bank,
+      todayCount: todayRows.length,
+      todayGross,
+      todayRefunded,
+      todayNet,
+    };
   }, [payments]);
 
   const filtered = useMemo(() => {
@@ -121,21 +134,42 @@ export function PaymentsPage() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-4 flex items-center gap-3"><CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" /><div><p className="text-xs text-slate-500">Net Collected</p><p className="text-xl font-bold text-emerald-600">{fmtCurrency(kpis.net)}</p></div></Card>
-        <Card className="p-4 flex items-center gap-3"><Banknote className="h-5 w-5 text-teal-600 shrink-0" /><div><p className="text-xs text-slate-500">Cash Total</p><p className="text-xl font-bold">{fmtCurrency(kpis.cash)}</p></div></Card>
-        <Card className="p-4 flex items-center gap-3"><CreditCard className="h-5 w-5 text-blue-600 shrink-0" /><div><p className="text-xs text-slate-500">Card Total</p><p className="text-xl font-bold">{fmtCurrency(kpis.card)}</p></div></Card>
-        <Card className="p-4 flex items-center gap-3"><Landmark className="h-5 w-5 text-indigo-600 shrink-0" /><div><p className="text-xs text-slate-500">Bank / Transfer / Other</p><p className="text-xl font-bold">{fmtCurrency(kpis.bank)}</p></div></Card>
+        <Card className="p-4 flex items-center gap-3">
+          <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+          <div className="min-w-0">
+            <p className="text-xs text-slate-500">Net Collected (after refunds)</p>
+            <p className="text-xl font-bold text-emerald-600 tabular-nums">{fmtCurrency(kpis.net)}</p>
+            {kpis.refunded > 0 && (
+              <p className="text-[11px] text-slate-500 tabular-nums">Gross {fmtCurrency(kpis.gross)} · -{fmtCurrency(kpis.refunded)} ref.</p>
+            )}
+          </div>
+        </Card>
+        <Card className="p-4 flex items-center gap-3"><Banknote className="h-5 w-5 text-teal-600 shrink-0" /><div><p className="text-xs text-slate-500">Cash Total (Net)</p><p className="text-xl font-bold tabular-nums">{fmtCurrency(kpis.cash)}</p></div></Card>
+        <Card className="p-4 flex items-center gap-3"><CreditCard className="h-5 w-5 text-blue-600 shrink-0" /><div><p className="text-xs text-slate-500">Card Total (Net)</p><p className="text-xl font-bold tabular-nums">{fmtCurrency(kpis.card)}</p></div></Card>
+        <Card className="p-4 flex items-center gap-3"><Landmark className="h-5 w-5 text-indigo-600 shrink-0" /><div><p className="text-xs text-slate-500">Bank / Transfer / Other</p><p className="text-xl font-bold tabular-nums">{fmtCurrency(kpis.bank)}</p></div></Card>
       </div>
 
-      <Card className="p-4 bg-slate-50/70 dark:bg-slate-900/60 flex flex-wrap items-center justify-between gap-4 text-xs">
-        <div>
-          <p className="font-semibold uppercase tracking-wide text-slate-500">End-of-Day Reconciliation Summary</p>
-          <p className="text-slate-600 dark:text-slate-400 mt-0.5">Today ({fmtDateOnly(new Date())}): <strong>{kpis.todayCount}</strong> transaction(s)</p>
+      <Card className="p-4 bg-slate-50/70 dark:bg-slate-900/60 space-y-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="font-semibold uppercase tracking-wide text-slate-500">End-of-Day Reconciliation Summary</p>
+            <p className="text-slate-600 dark:text-slate-400 mt-0.5">
+              Today&apos;s Drawer ({fmtDateOnly(new Date())}): <strong>{kpis.todayCount}</strong> transaction(s)
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-5 tabular-nums">
+            <div><span className="text-slate-500">Today Gross:</span> <strong className="ml-1">{fmtCurrency(kpis.todayGross)}</strong></div>
+            <div><span className="text-slate-500">Today Refunds:</span> <strong className="ml-1 text-rose-600">-{fmtCurrency(kpis.todayRefunded)}</strong></div>
+            <div><span className="text-slate-500">Today Net Drawer:</span> <strong className="ml-1 text-emerald-600">{fmtCurrency(kpis.todayNet)}</strong></div>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-6">
-          <div><span className="text-slate-500">Gross Receipts:</span> <strong className="ml-1">{fmtCurrency(kpis.gross)}</strong></div>
-          <div><span className="text-slate-500">Refunds Issued:</span> <strong className="ml-1 text-rose-600">-{fmtCurrency(kpis.refunded)}</strong></div>
-          <div><span className="text-slate-500">Today Net Drawer:</span> <strong className="ml-1 text-emerald-600">{fmtCurrency(kpis.todayNet)}</strong></div>
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">All-Time Cumulative Totals</span>
+          <div className="flex flex-wrap gap-5 tabular-nums">
+            <div><span className="text-slate-500">All-Time Gross:</span> <strong className="ml-1">{fmtCurrency(kpis.gross)}</strong></div>
+            <div><span className="text-slate-500">All-Time Refunds:</span> <strong className="ml-1 text-rose-600">-{fmtCurrency(kpis.refunded)}</strong></div>
+            <div><span className="text-slate-500">All-Time Net Collected:</span> <strong className="ml-1 text-emerald-600">{fmtCurrency(kpis.net)}</strong></div>
+          </div>
         </div>
       </Card>
 

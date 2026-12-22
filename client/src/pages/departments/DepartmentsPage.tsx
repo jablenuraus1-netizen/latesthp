@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, DollarSign, Pencil, Plus, Search, Trash2, Users } from 'lucide-react';
+import { Building2, Landmark, Pencil, Plus, Search, Trash2, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '../../lib/api';
 import { Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
@@ -70,7 +70,7 @@ export function DepartmentsPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Card className="p-4 flex items-center gap-3"><Building2 className="h-5 w-5 text-emerald-600" /><div><p className="text-xs text-slate-500">Total Departments</p><p className="text-xl font-bold">{departments.length}</p></div></Card>
         <Card className="p-4 flex items-center gap-3"><Users className="h-5 w-5 text-blue-600" /><div><p className="text-xs text-slate-500">Assigned Staff</p><p className="text-xl font-bold">{totalStaff}</p></div></Card>
-        <Card className="p-4 flex items-center gap-3"><DollarSign className="h-5 w-5 text-indigo-600" /><div><p className="text-xs text-slate-500">Combined Annual Budget</p><p className="text-xl font-bold">{fmtCurrency(totalBudget)}</p></div></Card>
+        <Card className="p-4 flex items-center gap-3"><Landmark className="h-5 w-5 text-indigo-600" /><div><p className="text-xs text-slate-500">Combined Annual Budget</p><p className="text-xl font-bold">{fmtCurrency(totalBudget)}</p></div></Card>
       </div>
 
       <Card className="p-4 space-y-3">

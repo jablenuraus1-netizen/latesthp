@@ -1,7 +1,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '../../generated/prisma';
 
 function shouldUseDefaultDb(rawUrl: string | undefined): boolean {
   if (!rawUrl) return true;

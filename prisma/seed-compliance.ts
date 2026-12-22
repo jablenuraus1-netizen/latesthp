@@ -1,4 +1,4 @@
-import { PrismaClient } from '../server/node_modules/@prisma/client';
+import { PrismaClient } from '../server/generated/prisma';
 
 const prisma = new PrismaClient();
 

@@ -69,7 +69,7 @@ router.get('/invoices', async (_req, res) => {
     include: {
       patient: { select: { id: true, firstName: true, lastName: true, patientCode: true } },
       items: true,
-      payments: true,
+      payments: { include: { refunds: true } },
       claims: { include: { provider: { select: { id: true, name: true } } } },
     },
   });
@@ -77,9 +77,39 @@ router.get('/invoices', async (_req, res) => {
   const enriched = items.map((inv) => {
     const meta = metaMap.get(inv.id) ?? {};
     const inferredRate = inv.subtotal > 0 ? Math.round((inv.taxAmount / Math.max(1, inv.subtotal - inv.discount)) * 1000) / 10 : 5;
-    const balanceDue = inv.status === 'VOID' ? 0 : Math.max(0, Math.round((inv.totalAmount - inv.paidAmount) * 100) / 100);
+    const hasPayments = inv.payments.length > 0;
+    const grossPaid = hasPayments
+      ? Math.round(inv.payments.reduce((s, p) => s + Number(p.amount ?? 0), 0) * 100) / 100
+      : Math.round(Number(inv.paidAmount ?? 0) * 100) / 100;
+    const refundedAmount = hasPayments
+      ? Math.round(
+          inv.payments.reduce(
+            (s, p) => s + p.refunds.reduce((rs, r) => rs + Number(r.amount ?? 0), 0),
+            0,
+          ) * 100,
+        ) / 100
+      : 0;
+    const netPaid = Math.max(0, Math.round((grossPaid - refundedAmount) * 100) / 100);
+    const reconciledStatus =
+      inv.status === 'VOID'
+        ? 'VOID'
+        : netPaid >= Number(inv.totalAmount) && Number(inv.totalAmount) > 0
+          ? 'PAID'
+          : netPaid > 0
+            ? 'PARTIAL'
+            : inv.status === 'OVERDUE'
+              ? 'OVERDUE'
+              : 'UNPAID';
+    const balanceDue =
+      reconciledStatus === 'VOID'
+        ? 0
+        : Math.max(0, Math.round((Number(inv.totalAmount) - netPaid) * 100) / 100);
     return {
       ...inv,
+      grossPaid,
+      refundedAmount,
+      paidAmount: netPaid,
+      status: reconciledStatus,
       balanceDue,
       issueDate: meta.issueDate ?? inv.createdAt.toISOString(),
       dueDate: inv.dueDate ? inv.dueDate.toISOString() : new Date(inv.createdAt.getTime() + 30 * 86400000).toISOString(),
@@ -309,13 +339,28 @@ router.patch('/invoices/:id/void', async (req: AuthRequest, res) => {
 
 router.get('/invoices/:id/pdf', async (req, res) => {
   const id = String(req.params.id);
-  const inv = await prisma.invoice.findUnique({ where: { id }, include: { patient: true, items: true } });
+  const inv = await prisma.invoice.findUnique({
+    where: { id },
+    include: { patient: true, items: true, payments: { include: { refunds: true } } },
+  });
   if (!inv) return fail(res, 'Invoice not found', 404);
   const meta = (await readMetaMap([id])).get(id) ?? {};
-  const balance = inv.status === 'VOID' ? 0 : Math.max(0, inv.totalAmount - inv.paidAmount);
+  const hasPayments = inv.payments.length > 0;
+  const grossPaid = hasPayments ? inv.payments.reduce((s, p) => s + Number(p.amount), 0) : inv.paidAmount;
+  const refunded = hasPayments ? inv.payments.reduce((s, p) => s + p.refunds.reduce((rs, r) => rs + Number(r.amount), 0), 0) : 0;
+  const netPaid = Math.max(0, grossPaid - refunded);
+  const status =
+    inv.status === 'VOID'
+      ? 'VOID'
+      : netPaid >= inv.totalAmount && inv.totalAmount > 0
+        ? 'PAID'
+        : netPaid > 0
+          ? 'PARTIAL'
+          : inv.status;
+  const balance = status === 'VOID' ? 0 : Math.max(0, inv.totalAmount - netPaid);
   streamHospitalPdf(res, `invoice-${inv.invoiceCode}`, `Tax Invoice (${inv.invoiceCode})`, (doc) => {
     doc.text(`Patient: ${inv.patient.firstName} ${inv.patient.lastName} (${inv.patient.patientCode})`);
-    doc.text(`Status: ${inv.status}`);
+    doc.text(`Status: ${status}`);
     doc.text(`Issue Date: ${(meta.issueDate ?? inv.createdAt.toISOString()).slice(0, 10)}`);
     doc.text(`Due Date: ${(inv.dueDate ? inv.dueDate.toISOString() : new Date(inv.createdAt.getTime() + 30 * 86400000).toISOString()).slice(0, 10)}`);
     if (meta.payerName) doc.text(`Insurance / Payer: ${meta.payerName}`);
@@ -325,18 +370,34 @@ router.get('/invoices/:id/pdf', async (req, res) => {
     doc.text(`Subtotal: BDT ${inv.subtotal.toFixed(2)}`);
     doc.text(`Discount: -BDT ${inv.discount.toFixed(2)}`);
     doc.text(`Tax (${meta.taxExempt ? 'Exempt' : `${meta.taxRate ?? 5}%`}): BDT ${inv.taxAmount.toFixed(2)}`);
-    doc.font('Helvetica-Bold').fontSize(12).text(`Total: BDT ${inv.totalAmount.toFixed(2)} | Paid: BDT ${inv.paidAmount.toFixed(2)} | Balance Due: BDT ${balance.toFixed(2)}`);
+    if (refunded > 0) doc.text(`Gross Paid: BDT ${grossPaid.toFixed(2)} | Refunded: -BDT ${refunded.toFixed(2)}`);
+    doc.font('Helvetica-Bold').fontSize(12).text(`Total: BDT ${inv.totalAmount.toFixed(2)} | Net Paid: BDT ${netPaid.toFixed(2)} | Balance Due: BDT ${balance.toFixed(2)}`);
     if (meta.notes) doc.moveDown().font('Helvetica').fontSize(10).text(`Notes: ${meta.notes}`);
   });
 });
 
 router.get('/export/csv', async (_req, res) => {
-  const rows = await prisma.invoice.findMany({ orderBy: { createdAt: 'desc' }, include: { patient: true } });
+  const rows = await prisma.invoice.findMany({
+    orderBy: { createdAt: 'desc' },
+    include: { patient: true, payments: { include: { refunds: true } } },
+  });
   const metaMap = await readMetaMap(rows.map((r) => r.id));
   sendSpreadsheet(
     res,
     rows.map((i) => {
       const meta = metaMap.get(i.id) ?? {};
+      const hasPayments = i.payments.length > 0;
+      const grossPaid = hasPayments ? i.payments.reduce((s, p) => s + Number(p.amount), 0) : i.paidAmount;
+      const refunded = hasPayments ? i.payments.reduce((s, p) => s + p.refunds.reduce((rs, r) => rs + Number(r.amount), 0), 0) : 0;
+      const netPaid = Math.max(0, grossPaid - refunded);
+      const status =
+        i.status === 'VOID'
+          ? 'VOID'
+          : netPaid >= i.totalAmount && i.totalAmount > 0
+            ? 'PAID'
+            : netPaid > 0
+              ? 'PARTIAL'
+              : i.status;
       return {
         Code: i.invoiceCode,
         Patient: `${i.patient.firstName} ${i.patient.lastName}`,
@@ -347,9 +408,11 @@ router.get('/export/csv', async (_req, res) => {
         Discount: i.discount.toFixed(2),
         Tax: i.taxAmount.toFixed(2),
         Total: i.totalAmount.toFixed(2),
-        Paid: i.paidAmount.toFixed(2),
-        BalanceDue: (i.status === 'VOID' ? 0 : Math.max(0, i.totalAmount - i.paidAmount)).toFixed(2),
-        Status: i.status,
+        GrossPaid: grossPaid.toFixed(2),
+        Refunded: refunded.toFixed(2),
+        NetPaid: netPaid.toFixed(2),
+        BalanceDue: (status === 'VOID' ? 0 : Math.max(0, i.totalAmount - netPaid)).toFixed(2),
+        Status: status,
       };
     }),
     'invoices-export',

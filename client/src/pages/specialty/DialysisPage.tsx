@@ -144,12 +144,12 @@ export function DialysisPage() {
           </div>
           <div className="h-52">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={trend} margin={{ top: 8, right: 16, left: -12, bottom: 4 }}>
+              <LineChart data={trend} margin={{ top: 14, right: 16, left: -12, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                 <XAxis dataKey="label" tick={{ fontSize: 10 }} />
                 <YAxis domain={[0.8, 1.8]} tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <ReferenceLine y={1.2} stroke="#e11d48" strokeDasharray="4 4" label={{ value: 'Min 1.2', fontSize: 10, fill: '#e11d48' }} />
+                <ReferenceLine y={1.2} stroke="#e11d48" strokeDasharray="4 4" label={{ value: 'Min 1.2', position: 'insideBottomRight', dy: 12, fontSize: 10, fontWeight: 600, fill: '#e11d48' }} />
                 <Line type="monotone" dataKey="ktv" name="Kt/V" stroke="#059669" strokeWidth={2.5} dot={{ r: 4 }} />
               </LineChart>
             </ResponsiveContainer>
@@ -174,17 +174,17 @@ export function DialysisPage() {
         {isLoading ? (
           <p className="p-6 text-sm text-slate-500">Loading dialysis sessions...</p>
         ) : (
-          <table className="w-full text-sm text-left border-collapse">
+          <table className="w-full text-xs text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
-                <th className="px-3.5 py-2.5">Patient</th>
-                <th className="px-3.5 py-2.5">Machine / Zone</th>
-                <th className="px-3.5 py-2.5">Dialyzer / Access</th>
-                <th className="px-3.5 py-2.5">Weights / UF</th>
-                <th className="px-3.5 py-2.5">Qb / Qd / Dur</th>
-                <th className="px-3.5 py-2.5">Intra-Dialytic BP</th>
-                <th className="px-3.5 py-2.5">Kt/V</th>
-                <th className="px-3.5 py-2.5">Session Date</th>
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
+                <th className="px-2 py-2">Patient</th>
+                <th className="px-2 py-2">Machine / Zone</th>
+                <th className="px-2 py-2">Dialyzer / Access</th>
+                <th className="px-2 py-2">Weights / UF</th>
+                <th className="px-2 py-2">Qb / Qd / Dur</th>
+                <th className="px-2 py-2">Intra-Dialytic BP</th>
+                <th className="px-2 py-2">Kt/V</th>
+                <th className="px-2 py-2">Session Date</th>
               </tr>
             </thead>
             <tbody>
@@ -192,32 +192,33 @@ export function DialysisPage() {
                 const ktv = Number(s.ktvValue ?? 0);
                 return (
                   <tr key={s.id} className="border-b border-slate-100 dark:border-slate-800/60 align-top">
-                    <td className="px-3.5 py-2.5">
-                      <div className="font-medium">{s.patientName}</div>
+                    <td className="px-2 py-2 leading-tight">
+                      <div className="font-medium text-slate-900 dark:text-slate-100">{s.patientName}</div>
                     </td>
-                    <td className="px-3.5 py-2.5 space-y-1">
+                    <td className="px-2 py-2 space-y-1 whitespace-nowrap">
                       <div className="font-mono font-semibold text-xs">{s.machineCode}</div>
                       <Badge tone={s.zone === 'POSITIVE' ? 'rose' : 'emerald'}>{fmtEnum(s.zone)}</Badge>
                     </td>
-                    <td className="px-3.5 py-2.5 text-xs">
+                    <td className="px-2 py-2 text-[11px] max-w-[145px] leading-tight">
                       <div className="font-medium">{s.dialyzer ?? 'FX-80 High Flux'}</div>
                       <div className="text-slate-500">{s.vascularAccess ?? 'AV Fistula'}</div>
                     </td>
-                    <td className="px-3.5 py-2.5 text-xs font-mono whitespace-nowrap">
-                      <div>Pre {s.preWeightKg ?? 68} → Post {s.postWeightKg ?? 66} kg</div>
-                      <div className="text-slate-500">Dry {s.dryWeightKg ?? 66} kg · UF {s.ufMl ?? 2000} mL</div>
+                    <td className="px-2 py-2 text-[11px] font-mono leading-tight">
+                      <div>{s.preWeightKg ?? 68}→{s.postWeightKg ?? 66} kg</div>
+                      <div className="text-slate-500">Dry {s.dryWeightKg ?? 66} · UF {s.ufMl ?? 2000}</div>
                     </td>
-                    <td className="px-3.5 py-2.5 text-xs font-mono whitespace-nowrap">
-                      {s.qbMlMin ?? 300}/{s.qdMlMin ?? 500} mL/min · {s.durationMin ?? 240} min
+                    <td className="px-2 py-2 text-[11px] font-mono leading-tight">
+                      <div>{s.qbMlMin ?? 300}/{s.qdMlMin ?? 500} mL/m</div>
+                      <div className="text-slate-500">{s.durationMin ?? 240} min</div>
                     </td>
-                    <td className="px-3.5 py-2.5 text-xs font-mono whitespace-nowrap">
-                      <div>{s.preBp ?? '138/84'} → {s.postBp ?? '122/76'}</div>
+                    <td className="px-2 py-2 text-[11px] font-mono leading-tight">
+                      <div>{s.preBp ?? '138/84'}→{s.postBp ?? '122/76'}</div>
                       <div className="text-slate-500">Mid {s.midBp ?? '128/78'} · HR {s.pulse ?? 76}</div>
                     </td>
-                    <td className="px-3.5 py-2.5">
+                    <td className="px-2 py-2 whitespace-nowrap">
                       <Badge tone={ktv >= 1.2 ? 'emerald' : 'amber'}>{s.ktvValue ? Number(s.ktvValue).toFixed(2) : '—'}</Badge>
                     </td>
-                    <td className="px-3.5 py-2.5 text-xs text-slate-500 whitespace-nowrap">{fmtDateTime(s.sessionDate)}</td>
+                    <td className="px-2 py-2 text-[11px] text-slate-500 leading-tight">{fmtDateTime(s.sessionDate)}</td>
                   </tr>
                 );
               })}

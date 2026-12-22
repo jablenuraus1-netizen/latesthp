@@ -6,7 +6,14 @@ import { apiFetch, downloadAuthedFile } from '../../lib/api';
 import { Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
 import { QuickModal } from '../../components/ui/QuickModal';
 import { SearchableSelect } from '../../components/ui/SearchableSelect';
-import { fmtDateTime, fmtEnum, sortByNameAsc } from '../../lib/utils';
+import { fmtEnum, sortByNameAsc } from '../../lib/utils';
+
+const fmtClock = (iso?: string | null) => {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+};
 
 export function AttendancePage() {
   const qc = useQueryClient();
@@ -128,7 +135,7 @@ export function AttendancePage() {
                       <div className="text-slate-500">{r.shift ? `${fmtEnum(r.shift.shiftType)} (${r.shift.startTime}–${r.shift.endTime})` : 'Standard'}</div>
                     </td>
                     <td className="px-3 py-2.5 text-xs whitespace-nowrap">
-                      <div>In: {r.checkIn ? fmtDateTime(r.checkIn).slice(-5) : '—'} | Out: {r.checkOut ? fmtDateTime(r.checkOut).slice(-5) : '—'}</div>
+                      <div>In: {fmtClock(r.checkIn)} | Out: {fmtClock(r.checkOut)}</div>
                     </td>
                     <td className="px-3 py-2.5 text-right text-xs font-mono">
                       <div>{Number(r.hoursWorked ?? 0).toFixed(1)}h</div>

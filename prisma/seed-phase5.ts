@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '../server/generated/prisma';
 
 const prisma = new PrismaClient();
 
@@ -30,7 +30,7 @@ async function main() {
     });
   }
   if ((await prisma.payerContract.count()) === 0 && providers.length > 0) {
-    const schedules = ['Tier-1 Hospital Rate', 'Preferred PPO Network', 'Government Tariff', 'BlueCross Regional Cap', 'Corporate TPA Plus'];
+    const schedules = ['Tier-1 Hospital Rate', 'Preferred PPO Network', 'Government Tariff', 'Guardian Capitated Network', 'Corporate TPA Plus'];
     for (let i = 0; i < providers.length; i++) {
       const p = providers[i];
       const expiringSoon = i === 3;

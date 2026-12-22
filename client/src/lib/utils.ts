@@ -110,6 +110,17 @@ export function fmtDoctorName(doctor: { firstName?: string | null; lastName?: st
   return /^dr\.?\s/i.test(full) ? full : `Dr. ${full}`;
 }
 
+export function fmtQueueToken(
+  queueNumber: number | string | null | undefined,
+  doctor?: { firstName?: string | null; lastName?: string | null } | null,
+): string {
+  if (queueNumber === null || queueNumber === undefined || queueNumber === '') return '—';
+  const f = (doctor?.firstName ?? '').replace(/^dr\.?\s*/i, '').trim();
+  const l = (doctor?.lastName ?? '').trim();
+  const initials = `${f.charAt(0)}${l.charAt(0)}`.toUpperCase() || 'Q';
+  return `${initials}-${queueNumber}`;
+}
+
 export type BadgeTone = 'emerald' | 'teal' | 'amber' | 'indigo' | 'rose' | 'blue' | 'orange' | 'neutral';
 
 export function appointmentStatusTone(status: string | null | undefined): BadgeTone {

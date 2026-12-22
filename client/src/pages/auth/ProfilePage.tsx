@@ -16,7 +16,6 @@ import { apiFetch } from '../../lib/api';
 import { fmtDateTime, fmtEnum } from '../../lib/utils';
 import { Badge, Button, Card, Input } from '../../components/ui/Primitives';
 import { QuickModal } from '../../components/ui/QuickModal';
-import { Avatar } from '../../components/ui/Avatar';
 import { PhotoUploader } from '../../components/ui/PhotoUploader';
 import { useLanguage } from '../../i18n/LanguageContext';
 
@@ -314,20 +313,17 @@ export function ProfilePage() {
       {/* Profile & Avatar Card */}
       <Card className="p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
-          <div className="flex items-center gap-4">
-            <Avatar src={avatarUrl} name={fullName} size="lg" />
-            <div>
-              <p className="font-semibold text-slate-900 dark:text-white">
-                {user?.firstName} {user?.lastName}
-              </p>
-              <p className="text-sm text-slate-500">{user?.email}</p>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {user?.roles.map((r) => (
-                  <Badge key={r} tone="emerald">
-                    {fmtEnum(r)}
-                  </Badge>
-                ))}
-              </div>
+          <div>
+            <p className="font-semibold text-slate-900 dark:text-white">
+              {user?.firstName} {user?.lastName}
+            </p>
+            <p className="text-sm text-slate-500">{user?.email}</p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {user?.roles.map((r) => (
+                <Badge key={r} tone="emerald">
+                  {fmtEnum(r)}
+                </Badge>
+              ))}
             </div>
           </div>
           <div className="w-full sm:w-auto sm:min-w-[300px]">

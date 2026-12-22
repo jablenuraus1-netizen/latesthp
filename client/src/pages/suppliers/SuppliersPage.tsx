@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2, CheckCircle2, Clock, Eye, FileDown, FileText, Pencil, Plus, Search, Trash2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '../../lib/api';
-import { Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
+import { Badge, Button, Card, Input, Select, Skeleton } from '../../components/ui/Primitives';
 import { QuickModal, downloadAuthFile } from '../../components/ui/QuickModal';
 import { SearchableSelect } from '../../components/ui/SearchableSelect';
 import { fmtCurrency, fmtDateOnly, fmtEnum } from '../../lib/utils';
@@ -29,8 +29,8 @@ export function SuppliersPage() {
   const [poLines, setPoLines] = useState<PoLine[]>([{ medicineId: '', quantity: 50, unitCost: 2.5 }]);
   const [detailPo, setDetailPo] = useState<any | null>(null);
 
-  const { data: suppliers = [] } = useQuery<any[]>({ queryKey: ['suppliers'], queryFn: () => apiFetch('/suppliers') });
-  const { data: pos = [] } = useQuery<any[]>({ queryKey: ['purchase-orders'], queryFn: () => apiFetch('/suppliers/pos') });
+  const { data: suppliers = [], isLoading: loadingSups } = useQuery<any[]>({ queryKey: ['suppliers'], queryFn: () => apiFetch('/suppliers') });
+  const { data: pos = [], isLoading: loadingPos } = useQuery<any[]>({ queryKey: ['purchase-orders'], queryFn: () => apiFetch('/suppliers/pos') });
   const { data: medicines = [] } = useQuery<any[]>({ queryKey: ['pharmacy-medicines'], queryFn: () => apiFetch('/pharmacy/medicines') });
 
   const invalidate = () => {
@@ -147,10 +147,10 @@ export function SuppliersPage() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-4 flex items-center gap-3"><Building2 className="h-5 w-5 text-emerald-600" /><div><p className="text-xs text-slate-500">Suppliers</p><p className="text-xl font-bold">{kpis.suppliers}</p></div></Card>
-        <Card className="p-4 flex items-center gap-3"><FileText className="h-5 w-5 text-amber-600" /><div><p className="text-xs text-slate-500">Draft POs</p><p className="text-xl font-bold text-amber-600">{kpis.draft}</p></div></Card>
-        <Card className="p-4 flex items-center gap-3"><Clock className="h-5 w-5 text-blue-600" /><div><p className="text-xs text-slate-500">Approved (Pending Delivery)</p><p className="text-xl font-bold text-blue-600">{kpis.approved}</p></div></Card>
-        <Card className="p-4 flex items-center gap-3"><CheckCircle2 className="h-5 w-5 text-emerald-600" /><div><p className="text-xs text-slate-500">Received ({kpis.received})</p><p className="text-xl font-bold">{fmtCurrency(kpis.receivedSpend)}</p></div></Card>
+        <Card className="p-4 flex items-center gap-3"><Building2 className="h-5 w-5 text-emerald-600 shrink-0" /><div><p className="text-xs text-slate-500">Suppliers</p>{loadingSups ? <Skeleton className="h-6 w-12 mt-1" /> : <p className="text-xl font-bold">{kpis.suppliers}</p>}</div></Card>
+        <Card className="p-4 flex items-center gap-3"><FileText className="h-5 w-5 text-amber-600 shrink-0" /><div><p className="text-xs text-slate-500">Draft POs</p>{loadingPos ? <Skeleton className="h-6 w-12 mt-1" /> : <p className="text-xl font-bold text-amber-600">{kpis.draft}</p>}</div></Card>
+        <Card className="p-4 flex items-center gap-3"><Clock className="h-5 w-5 text-blue-600 shrink-0" /><div><p className="text-xs text-slate-500">Approved (Pending Delivery)</p>{loadingPos ? <Skeleton className="h-6 w-12 mt-1" /> : <p className="text-xl font-bold text-blue-600">{kpis.approved}</p>}</div></Card>
+        <Card className="p-4 flex items-center gap-3"><CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" /><div><p className="text-xs text-slate-500">Received ({loadingPos ? '…' : kpis.received})</p>{loadingPos ? <Skeleton className="h-6 w-20 mt-1" /> : <p className="text-xl font-bold">{fmtCurrency(kpis.receivedSpend)}</p>}</div></Card>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -161,7 +161,7 @@ export function SuppliersPage() {
         <div className="flex items-center gap-2">
           <div className="relative">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search PO, supplier, contact..." className="pl-8 w-56" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search PO, supplier, contact..." className="pl-8 w-64 sm:w-72" />
           </div>
           {tab === 'pos' && (
             <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-40">
@@ -180,6 +180,7 @@ export function SuppliersPage() {
           <table className="w-full text-sm text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50 dark:bg-slate-900">
+                <th className="px-3 py-2.5 whitespace-nowrap">PO #</th>
                 <th className="px-3 py-2.5">Supplier</th>
                 <th className="px-3 py-2.5">Ordered / Expected</th>
                 <th className="px-3 py-2.5 text-right">Items</th>
@@ -189,39 +190,50 @@ export function SuppliersPage() {
               </tr>
             </thead>
             <tbody>
-              {filteredPos.map((po) => (
-                <tr key={po.id} className="border-b border-slate-100 dark:border-slate-800/70">
-                  <td className="px-3 py-2.5 font-medium">{po.supplier?.name ?? '—'}</td>
-                  <td className="px-3 py-2.5 text-xs whitespace-nowrap">
-                    <div>Ordered: {fmtDateOnly(po.orderedAt)}</div>
-                    <div className="text-slate-500">ETA: {fmtDateOnly(po.expectedDate)}</div>
-                  </td>
-                  <td className="px-3 py-2.5 text-right">{(po.items ?? []).length}</td>
-                  <td className="px-3 py-2.5 text-right font-semibold">{fmtCurrency(Number(po.totalCost ?? 0))}</td>
-                  <td className="px-3 py-2.5"><Badge tone={poTone(po.status)}>{fmtEnum(po.status)}</Badge></td>
-                  <td className="px-3 py-2.5 whitespace-nowrap text-right">
-                    <div className="inline-flex items-center gap-1">
-                      <Button variant="secondary" className="py-1 px-2 text-xs" onClick={() => setDetailPo(po)}><Eye className="h-3.5 w-3.5" /> View</Button>
-                      <Button variant="secondary" className="py-1 px-2 text-xs" onClick={() => downloadAuthFile(`/api/suppliers/pos/${po.id}/pdf`, `po-${po.poNumber}.pdf`)}><FileDown className="h-3.5 w-3.5" /> PDF</Button>
-                      {po.status === 'DRAFT' && (
-                        <>
-                          <Button className="py-1 px-2.5 text-xs" onClick={() => poActionMut.mutate({ id: po.id, action: 'approve' })}>Approve</Button>
-                          <Button variant="ghost" className="py-1 px-1.5" onClick={() => openEditPo(po)} title="Edit PO"><Pencil className="h-3.5 w-3.5" /></Button>
-                          <Button variant="ghost" className="py-1 px-1.5 text-rose-600" onClick={() => poActionMut.mutate({ id: po.id, action: 'cancel' })} title="Cancel PO"><XCircle className="h-3.5 w-3.5" /></Button>
-                        </>
-                      )}
-                      {po.status === 'APPROVED' && (
-                        <>
-                          <Button className="py-1 px-2.5 text-xs" onClick={() => poActionMut.mutate({ id: po.id, action: 'receive' })}>Mark Received</Button>
-                          <Button variant="ghost" className="py-1 px-1.5" onClick={() => openEditPo(po)} title="Edit PO"><Pencil className="h-3.5 w-3.5" /></Button>
-                          <Button variant="ghost" className="py-1 px-1.5 text-rose-600" onClick={() => poActionMut.mutate({ id: po.id, action: 'cancel' })} title="Cancel PO"><XCircle className="h-3.5 w-3.5" /></Button>
-                        </>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {filteredPos.length === 0 && <tr><td colSpan={6} className="px-3 py-8 text-center text-sm text-slate-400">No purchase orders found.</td></tr>}
+              {loadingPos ? (
+                Array.from({ length: 3 }).map((_, idx) => (
+                  <tr key={idx} className="border-b border-slate-100 dark:border-slate-800/70">
+                    <td colSpan={7} className="px-3 py-3"><Skeleton className="h-5 w-full" /></td>
+                  </tr>
+                ))
+              ) : (
+                <>
+                  {filteredPos.map((po) => (
+                    <tr key={po.id} className="border-b border-slate-100 dark:border-slate-800/70">
+                      <td className="px-3 py-2.5 font-mono text-xs font-semibold whitespace-nowrap">{po.poNumber}</td>
+                      <td className="px-3 py-2.5 font-medium">{po.supplier?.name ?? '—'}</td>
+                      <td className="px-3 py-2.5 text-xs whitespace-nowrap">
+                        <div>Ordered: {fmtDateOnly(po.orderedAt)}</div>
+                        <div className="text-slate-500">ETA: {fmtDateOnly(po.expectedDate)}</div>
+                      </td>
+                      <td className="px-3 py-2.5 text-right">{(po.items ?? []).length}</td>
+                      <td className="px-3 py-2.5 text-right font-semibold">{fmtCurrency(Number(po.totalCost ?? 0))}</td>
+                      <td className="px-3 py-2.5"><Badge tone={poTone(po.status)}>{fmtEnum(po.status)}</Badge></td>
+                      <td className="px-3 py-2.5 whitespace-nowrap text-right">
+                        <div className="inline-flex items-center gap-1">
+                          <Button variant="secondary" className="py-1 px-2 text-xs" onClick={() => setDetailPo(po)}><Eye className="h-3.5 w-3.5" /> View</Button>
+                          <Button variant="secondary" className="py-1 px-2 text-xs" onClick={() => downloadAuthFile(`/api/suppliers/pos/${po.id}/pdf`, `po-${po.poNumber}.pdf`)}><FileDown className="h-3.5 w-3.5" /> PDF</Button>
+                          {po.status === 'DRAFT' && (
+                            <>
+                              <Button className="py-1 px-2.5 text-xs" onClick={() => poActionMut.mutate({ id: po.id, action: 'approve' })}>Approve</Button>
+                              <Button variant="ghost" className="py-1 px-1.5" onClick={() => openEditPo(po)} title="Edit PO"><Pencil className="h-3.5 w-3.5" /></Button>
+                              <Button variant="ghost" className="py-1 px-1.5 text-rose-600" onClick={() => poActionMut.mutate({ id: po.id, action: 'cancel' })} title="Cancel PO"><XCircle className="h-3.5 w-3.5" /></Button>
+                            </>
+                          )}
+                          {po.status === 'APPROVED' && (
+                            <>
+                              <Button className="py-1 px-2.5 text-xs" onClick={() => poActionMut.mutate({ id: po.id, action: 'receive' })}>Mark Received</Button>
+                              <Button variant="ghost" className="py-1 px-1.5" onClick={() => openEditPo(po)} title="Edit PO"><Pencil className="h-3.5 w-3.5" /></Button>
+                              <Button variant="ghost" className="py-1 px-1.5 text-rose-600" onClick={() => poActionMut.mutate({ id: po.id, action: 'cancel' })} title="Cancel PO"><XCircle className="h-3.5 w-3.5" /></Button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredPos.length === 0 && <tr><td colSpan={7} className="px-3 py-8 text-center text-sm text-slate-400">No purchase orders found.</td></tr>}
+                </>
+              )}
             </tbody>
           </table>
         </Card>
@@ -240,23 +252,34 @@ export function SuppliersPage() {
               </tr>
             </thead>
             <tbody>
-              {filteredSups.map((s) => (
-                <tr key={s.id} className="border-b border-slate-100 dark:border-slate-800/70">
-                  <td className="px-3 py-2.5 font-medium">{s.name}</td>
-                  <td className="px-3 py-2.5 text-xs">{s.contact ?? s.contactName ?? '—'}</td>
-                  <td className="px-3 py-2.5 text-xs">
-                    <div>{s.email ?? '—'}</div>
-                    <div className="text-slate-500">{s.phone ?? '—'}</div>
-                  </td>
-                  <td className="px-3 py-2.5 text-xs text-slate-600 dark:text-slate-400 max-w-xs">{s.address ?? '—'}</td>
-                  <td className="px-3 py-2.5 text-right font-semibold">{Number(s.rating ?? 0).toFixed(1)}</td>
-                  <td className="px-3 py-2.5 text-right">{s._count?.purchaseOrders ?? 0}</td>
-                  <td className="px-3 py-2.5 whitespace-nowrap text-right space-x-1">
-                    <Button variant="ghost" className="py-1 px-1.5" onClick={() => { setEditSup(s); setSupForm({ name: s.name, contact: s.contact ?? s.contactName ?? '', email: s.email ?? '', phone: s.phone ?? '', address: s.address ?? '', rating: String(s.rating ?? 4.5) }); setSupModal(true); }}><Pencil className="h-3.5 w-3.5" /></Button>
-                    <Button variant="ghost" className="py-1 px-1.5 text-rose-600" onClick={() => setDelSup(s)}><Trash2 className="h-3.5 w-3.5" /></Button>
-                  </td>
-                </tr>
-              ))}
+              {loadingSups ? (
+                Array.from({ length: 3 }).map((_, idx) => (
+                  <tr key={idx} className="border-b border-slate-100 dark:border-slate-800/70">
+                    <td colSpan={7} className="px-3 py-3"><Skeleton className="h-5 w-full" /></td>
+                  </tr>
+                ))
+              ) : (
+                <>
+                  {filteredSups.map((s) => (
+                    <tr key={s.id} className="border-b border-slate-100 dark:border-slate-800/70">
+                      <td className="px-3 py-2.5 font-medium">{s.name}</td>
+                      <td className="px-3 py-2.5 text-xs">{s.contact ?? s.contactName ?? '—'}</td>
+                      <td className="px-3 py-2.5 text-xs">
+                        <div>{s.email ?? '—'}</div>
+                        <div className="text-slate-500">{s.phone ?? '—'}</div>
+                      </td>
+                      <td className="px-3 py-2.5 text-xs text-slate-600 dark:text-slate-400 max-w-xs">{s.address ?? '—'}</td>
+                      <td className="px-3 py-2.5 text-right font-semibold">{Number(s.rating ?? 0).toFixed(1)}</td>
+                      <td className="px-3 py-2.5 text-right">{s._count?.purchaseOrders ?? 0}</td>
+                      <td className="px-3 py-2.5 whitespace-nowrap text-right space-x-1">
+                        <Button variant="ghost" className="py-1 px-1.5" onClick={() => { setEditSup(s); setSupForm({ name: s.name, contact: s.contact ?? s.contactName ?? '', email: s.email ?? '', phone: s.phone ?? '', address: s.address ?? '', rating: String(s.rating ?? 4.5) }); setSupModal(true); }}><Pencil className="h-3.5 w-3.5" /></Button>
+                        <Button variant="ghost" className="py-1 px-1.5 text-rose-600" onClick={() => setDelSup(s)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredSups.length === 0 && <tr><td colSpan={7} className="px-3 py-8 text-center text-sm text-slate-400">No suppliers found.</td></tr>}
+                </>
+              )}
             </tbody>
           </table>
         </Card>

@@ -251,10 +251,10 @@ export function LanguageToggle({ className = '' }: { className?: string }) {
         type="button"
         onClick={() => setLang('en')}
         aria-pressed={lang === 'en'}
-        className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+        className={`px-2.5 py-1 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 ${
           lang === 'en'
-            ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            ? 'bg-emerald-700 text-white dark:bg-emerald-500 dark:text-slate-950 shadow-sm'
+            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700/70'
         }`}
       >
         EN
@@ -263,10 +263,10 @@ export function LanguageToggle({ className = '' }: { className?: string }) {
         type="button"
         onClick={() => setLang('bn')}
         aria-pressed={lang === 'bn'}
-        className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+        className={`px-2.5 py-1 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 ${
           lang === 'bn'
-            ? 'bg-emerald-600 text-white shadow-sm'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            ? 'bg-emerald-700 text-white dark:bg-emerald-500 dark:text-slate-950 shadow-sm'
+            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700/70'
         }`}
       >
         বাংলা

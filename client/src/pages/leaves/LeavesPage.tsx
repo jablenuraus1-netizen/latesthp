@@ -285,13 +285,13 @@ export function LeavesPage() {
 
       {/* Filters */}
       <Card className="p-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-          <div className="relative">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <div className="relative lg:col-span-2">
             <Search className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search employee, code, reason..."
+              placeholder="Search staff or reason..."
               className="pl-9"
             />
           </div>
@@ -324,90 +324,93 @@ export function LeavesPage() {
             ) : filtered.length === 0 ? (
               <p className="p-6 text-sm text-slate-500">No leave requests match your filters.</p>
             ) : (
-              <table className="w-full text-sm text-left border-collapse">
+              <table className="w-full text-xs text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
-                    <th className="px-3.5 py-2.5">Employee</th>
-                    <th className="px-3.5 py-2.5">Department</th>
-                    <th className="px-3.5 py-2.5">Type</th>
-                    <th className="px-3.5 py-2.5">Dates</th>
-                    <th className="px-3.5 py-2.5">Days</th>
-                    <th className="px-3.5 py-2.5">Reason &amp; Attachment</th>
-                    <th className="px-3.5 py-2.5">Roster Check</th>
-                    <th className="px-3.5 py-2.5">Status</th>
-                    <th className="px-3.5 py-2.5 text-right">Actions</th>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
+                    <th className="px-2 py-2">Employee</th>
+                    <th className="px-2 py-2">Dept</th>
+                    <th className="px-2 py-2">Type</th>
+                    <th className="px-2 py-2">Dates</th>
+                    <th className="px-2 py-2">Days</th>
+                    <th className="px-2 py-2">Reason</th>
+                    <th className="px-2 py-2">Roster</th>
+                    <th className="px-2 py-2">Status</th>
+                    <th className="px-2 py-2 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filtered.map((l: any) => (
                     <tr key={l.id} className="border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                      <td className="px-3.5 py-2.5">
+                      <td className="px-2 py-2 leading-tight">
                         <div className="font-medium text-slate-900 dark:text-slate-100">
                           {l.employee?.firstName} {l.employee?.lastName}
                         </div>
                         {l.employee?.designation && (
-                          <div className="text-xs text-slate-500">{l.employee.designation}</div>
+                          <div className="text-[11px] text-slate-500">{l.employee.designation}</div>
                         )}
                       </td>
-                      <td className="px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300">
+                      <td className="px-2 py-2 text-[11px] text-slate-600 dark:text-slate-300 leading-tight">
                         {l.employee?.department?.name ?? '—'}
                       </td>
-                      <td className="px-3.5 py-2.5">
+                      <td className="px-2 py-2 whitespace-nowrap">
                         <Badge tone={typeTone(l.leaveType)}>{fmtEnum(l.leaveType)}</Badge>
                       </td>
-                      <td className="px-3.5 py-2.5 text-xs whitespace-nowrap text-slate-700 dark:text-slate-300">
-                        {fmtDateOnly(l.startDate)} – {fmtDateOnly(l.endDate)}
+                      <td className="px-2 py-2 text-[11px] text-slate-700 dark:text-slate-300 leading-tight whitespace-nowrap">
+                        <div>{fmtDateOnly(l.startDate)}</div>
+                        <div className="text-slate-400">– {fmtDateOnly(l.endDate)}</div>
                       </td>
-                      <td className="px-3.5 py-2.5 font-medium">{l.days}</td>
-                      <td className="px-3.5 py-2.5 max-w-[220px]">
-                        <div className="text-xs text-slate-700 dark:text-slate-300 truncate" title={l.reason}>
+                      <td className="px-2 py-2 font-medium tabular-nums">{l.days}</td>
+                      <td className="px-2 py-2 max-w-[140px]">
+                        <div className="text-[11px] text-slate-700 dark:text-slate-300 truncate" title={l.reason}>
                           {l.reason || '—'}
                         </div>
                         {l.attachment && (
-                          <div className="inline-flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400 mt-0.5">
-                            <Paperclip className="h-3 w-3" /> {l.attachment}
+                          <div className="inline-flex items-center gap-1 text-[10px] text-emerald-700 dark:text-emerald-400 mt-0.5 truncate max-w-full">
+                            <Paperclip className="h-3 w-3 shrink-0" /> <span className="truncate">{l.attachment}</span>
                           </div>
                         )}
                         {l.status === 'REJECTED' && l.reviewNote && (
-                          <div className="text-[11px] text-rose-600 dark:text-rose-400 mt-0.5 truncate" title={l.reviewNote}>
+                          <div className="text-[10px] text-rose-600 dark:text-rose-400 mt-0.5 truncate" title={l.reviewNote}>
                             Note: {l.reviewNote}
                           </div>
                         )}
                       </td>
-                      <td className="px-3.5 py-2.5">
+                      <td className="px-2 py-2 whitespace-nowrap">
                         {l.shiftConflictCount > 0 ? (
                           <Badge tone="orange" className="gap-1">
-                            <AlertTriangle className="h-3 w-3" /> {l.shiftConflictCount} Shift Conflict{l.shiftConflictCount > 1 ? 's' : ''}
+                            <AlertTriangle className="h-3 w-3" /> {l.shiftConflictCount} Conflict{l.shiftConflictCount > 1 ? 's' : ''}
                           </Badge>
                         ) : (
                           <Badge tone="emerald">Clear</Badge>
                         )}
                       </td>
-                      <td className="px-3.5 py-2.5">
+                      <td className="px-2 py-2 whitespace-nowrap">
                         <Badge tone={statusTone(l.status)}>{fmtEnum(l.status)}</Badge>
                       </td>
-                      <td className="px-3.5 py-2.5">
-                        <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                      <td className="px-2 py-2">
+                        <div className="flex items-center justify-end gap-1 flex-nowrap">
                           <Button
                             variant="secondary"
-                            className="px-2 py-1 text-xs"
+                            className="px-1.5 py-1 text-[11px]"
                             title="View leave balances"
                             onClick={() => setBalanceTarget(l)}
                           >
-                            <Wallet className="h-3 w-3" /> Balances
+                            <Wallet className="h-3 w-3" /> Bal
                           </Button>
                           {l.status === 'PENDING' && (
                             <>
                               <Button
                                 variant="secondary"
-                                className="px-2 py-1 text-xs"
+                                className="px-1.5 py-1 text-[11px]"
+                                title="Edit leave request"
                                 onClick={() => openEdit(l)}
                               >
-                                <Pencil className="h-3 w-3" /> Edit
+                                <Pencil className="h-3 w-3" />
                               </Button>
                               <Button
                                 variant="secondary"
-                                className="px-2 py-1 text-xs border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                                className="px-1.5 py-1 text-[11px] border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                                title="Approve"
                                 disabled={reviewMut.isPending}
                                 onClick={() => reviewMut.mutate({ id: l.id, status: 'APPROVED', reviewNote: 'Approved by HR' })}
                               >
@@ -415,13 +418,14 @@ export function LeavesPage() {
                               </Button>
                               <Button
                                 variant="secondary"
-                                className="px-2 py-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50"
+                                className="px-1.5 py-1 text-[11px] border-rose-300 text-rose-700 hover:bg-rose-50"
+                                title="Reject"
                                 onClick={() => {
                                   setRejectTarget(l);
                                   setRejectReason('');
                                 }}
                               >
-                                <XCircle className="h-3 w-3" /> Reject
+                                <XCircle className="h-3 w-3" />
                               </Button>
                             </>
                           )}

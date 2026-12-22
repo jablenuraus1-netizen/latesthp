@@ -92,5 +92,4 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Notifications', to: '/notifications', group: 'System & Admin' },
   { label: 'Audit Logs', to: '/audit', group: 'System & Admin', roles: ['ADMIN', 'QUALITY_OFFICER'] },
   { label: 'Settings & RBAC', to: '/settings', group: 'System & Admin', roles: ['ADMIN'] },
-  { label: 'Patient Portal', to: '/portal', group: 'System & Admin' },
 ];

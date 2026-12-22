@@ -1,7 +1,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../../lib/api';
-import { useLanguage, LanguageToggle } from '../../i18n/LanguageContext';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { Badge, Card } from '../../components/ui/Primitives';
 import { fmtCurrency, fmtDateOnly, fmtDoctorName, fmtEnum, fmtNumber } from '../../lib/utils';
 
@@ -18,15 +18,12 @@ export function PortalPage() {
   return (
     <div className="space-y-4">
       <Card className="p-5 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-xs uppercase opacity-80">{t('Patient Portal Preview')}</p>
-            <h1 className="text-2xl font-bold mt-1">{patient.firstName} {patient.lastName}</h1>
-            <p className="text-sm opacity-90 mt-0.5">
-              {patient.patientCode} &middot; {fmtEnum(patient.gender)} &middot; {t('Blood Group')}: {patient.bloodGroup ?? '—'} &middot; {patient.phone}
-            </p>
-          </div>
-          <LanguageToggle className="bg-white/95 dark:bg-slate-900/95" />
+        <div>
+          <p className="text-xs uppercase opacity-80">{t('Patient Portal Preview')}</p>
+          <h1 className="text-2xl font-bold mt-1">{patient.firstName} {patient.lastName}</h1>
+          <p className="text-sm opacity-90 mt-0.5">
+            {patient.patientCode} &middot; {fmtEnum(patient.gender)} &middot; {t('Blood Group')}: {patient.bloodGroup ?? '—'} &middot; {patient.phone}
+          </p>
         </div>
       </Card>
 

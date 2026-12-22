@@ -326,30 +326,30 @@ export function RecruitmentPage() {
           ) : filtered.length === 0 ? (
             <p className="p-6 text-sm text-slate-500">No job requisitions found.</p>
           ) : (
-            <table className="w-full text-sm text-left border-collapse">
+            <table className="w-full text-xs text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
-                  <th className="px-3.5 py-2.5">Job Title</th>
-                  <th className="px-3.5 py-2.5">Department</th>
-                  <th className="px-3.5 py-2.5">Salary Range</th>
-                  <th className="px-3.5 py-2.5">Openings</th>
-                  <th className="px-3.5 py-2.5">Candidates</th>
-                  <th className="px-3.5 py-2.5">Status</th>
-                  <th className="px-3.5 py-2.5 text-right">Actions</th>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
+                  <th className="px-2.5 py-2">Job Title</th>
+                  <th className="px-2.5 py-2">Department</th>
+                  <th className="px-2.5 py-2">Salary Range</th>
+                  <th className="px-2.5 py-2">Openings</th>
+                  <th className="px-2.5 py-2">Candidates</th>
+                  <th className="px-2.5 py-2">Status</th>
+                  <th className="px-2.5 py-2 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((j: any) => (
                   <tr key={j.id} className="border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                    <td className="px-3.5 py-2.5 max-w-[260px]">
-                      <div className="font-medium text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                    <td className="px-2.5 py-2 max-w-[200px]">
+                      <div className="font-medium text-slate-900 dark:text-slate-100 flex items-center gap-1.5 leading-tight">
                         <Briefcase className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                        {j.jobTitle}
+                        <span>{j.jobTitle}</span>
                       </div>
-                      <div className="text-xs text-slate-500 truncate mt-0.5">{j.description}</div>
+                      <div className="text-[11px] text-slate-500 truncate mt-0.5">{j.description}</div>
                     </td>
-                    <td className="px-3.5 py-2.5">
-                      <div className="flex items-center gap-1.5">
+                    <td className="px-2.5 py-2">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-slate-700 dark:text-slate-300">{j.department}</span>
                         {!j.departmentValid && (
                           <Badge tone="orange" className="gap-1">
@@ -358,24 +358,24 @@ export function RecruitmentPage() {
                         )}
                       </div>
                     </td>
-                    <td className="px-3.5 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                    <td className="px-2.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 leading-tight">
                       {j.salaryRange}
                     </td>
-                    <td className="px-3.5 py-2.5 font-medium">{j.vacancies ?? j.openings ?? 1}</td>
-                    <td className="px-3.5 py-2.5">
+                    <td className="px-2.5 py-2 font-medium tabular-nums">{j.vacancies ?? j.openings ?? 1}</td>
+                    <td className="px-2.5 py-2 whitespace-nowrap">
                       <Badge tone="blue" className="gap-1">
                         <Users className="h-3 w-3" /> {j.candidates?.length ?? j.applicants ?? 0}
                       </Badge>
                     </td>
-                    <td className="px-3.5 py-2.5">
+                    <td className="px-2.5 py-2 whitespace-nowrap">
                       <Badge tone={statusTone(j.status)}>{fmtEnum(j.status)}</Badge>
                     </td>
-                    <td className="px-3.5 py-2.5">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <Button variant="secondary" className="px-2.5 py-1 text-xs" onClick={() => setPipelineJob(j)}>
+                    <td className="px-2.5 py-2 whitespace-nowrap">
+                      <div className="flex items-center justify-end gap-1">
+                        <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => setPipelineJob(j)}>
                           <Users className="h-3 w-3" /> Pipeline
                         </Button>
-                        <Button variant="secondary" className="px-2.5 py-1 text-xs" onClick={() => openEditJob(j)}>
+                        <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => openEditJob(j)}>
                           <Pencil className="h-3 w-3" /> Edit
                         </Button>
                       </div>

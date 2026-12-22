@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Ban, CheckCircle2, CreditCard, DollarSign, Eye, FileDown, Pencil, Plus, Receipt, Search, Trash2, Wallet } from 'lucide-react';
+import { Ban, CheckCircle2, CreditCard, Eye, FileCheck, FileDown, Pencil, Plus, Receipt, Search, Trash2, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '../../lib/api';
 import { Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
@@ -203,10 +203,12 @@ export function BillingPage() {
   const kpis = useMemo(() => {
     const active = invoices.filter((i) => i.status !== 'VOID');
     const totalBilled = active.reduce((s, i) => s + Number(i.totalAmount ?? 0), 0);
-    const collected = active.reduce((s, i) => s + Number(i.paidAmount ?? 0), 0);
+    const grossCollected = active.reduce((s, i) => s + Number(i.grossPaid ?? i.paidAmount ?? 0), 0);
+    const refunded = active.reduce((s, i) => s + Number(i.refundedAmount ?? 0), 0);
+    const netCollected = active.reduce((s, i) => s + Number(i.paidAmount ?? 0), 0);
     const outstanding = active.reduce((s, i) => s + Math.max(0, Number(i.totalAmount ?? 0) - Number(i.paidAmount ?? 0)), 0);
     const paidCount = active.filter((i) => i.status === 'PAID').length;
-    return { totalBilled, collected, outstanding, paidCount, totalCount: active.length };
+    return { totalBilled, grossCollected, refunded, netCollected, outstanding, paidCount, totalCount: active.length };
   }, [invoices]);
 
   const filtered = useMemo(() => {
@@ -249,10 +251,19 @@ export function BillingPage() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-4 flex items-center gap-3"><Receipt className="h-5 w-5 text-blue-600 shrink-0" /><div><p className="text-xs text-slate-500">Total Billed</p><p className="text-xl font-bold">{fmtCurrency(kpis.totalBilled)}</p></div></Card>
-        <Card className="p-4 flex items-center gap-3"><CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" /><div><p className="text-xs text-slate-500">Collected</p><p className="text-xl font-bold text-emerald-600">{fmtCurrency(kpis.collected)}</p></div></Card>
-        <Card className="p-4 flex items-center gap-3"><Wallet className="h-5 w-5 text-rose-600 shrink-0" /><div><p className="text-xs text-slate-500">Outstanding</p><p className="text-xl font-bold text-rose-600">{fmtCurrency(kpis.outstanding)}</p></div></Card>
-        <Card className="p-4 flex items-center gap-3"><DollarSign className="h-5 w-5 text-indigo-600 shrink-0" /><div><p className="text-xs text-slate-500">{t('Paid Invoices')}</p><p className="text-xl font-bold tabular-nums">{tn(kpis.paidCount)} / {tn(kpis.totalCount)}</p></div></Card>
+        <Card className="p-4 flex items-center gap-3"><Receipt className="h-5 w-5 text-blue-600 shrink-0" /><div><p className="text-xs text-slate-500">Total Billed</p><p className="text-xl font-bold tabular-nums">{fmtCurrency(kpis.totalBilled)}</p></div></Card>
+        <Card className="p-4 flex items-center gap-3">
+          <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+          <div className="min-w-0">
+            <p className="text-xs text-slate-500">Net Collected (after refunds)</p>
+            <p className="text-xl font-bold text-emerald-600 tabular-nums">{fmtCurrency(kpis.netCollected)}</p>
+            {kpis.refunded > 0 && (
+              <p className="text-[11px] text-slate-500 tabular-nums">Gross {fmtCurrency(kpis.grossCollected)} · -{fmtCurrency(kpis.refunded)} ref.</p>
+            )}
+          </div>
+        </Card>
+        <Card className="p-4 flex items-center gap-3"><Wallet className="h-5 w-5 text-rose-600 shrink-0" /><div><p className="text-xs text-slate-500">Outstanding</p><p className="text-xl font-bold text-rose-600 tabular-nums">{fmtCurrency(kpis.outstanding)}</p></div></Card>
+        <Card className="p-4 flex items-center gap-3"><FileCheck className="h-5 w-5 text-indigo-600 shrink-0" /><div><p className="text-xs text-slate-500">{t('Paid Invoices')}</p><p className="text-xl font-bold tabular-nums">{tn(kpis.paidCount)} / {tn(kpis.totalCount)}</p></div></Card>
       </div>
 
       <Card className="p-4 space-y-3">
@@ -284,32 +295,42 @@ export function BillingPage() {
             <table className="w-full text-sm text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50 dark:bg-slate-900">
-                  <th className="px-3 py-2.5">Patient / Payer</th>
-                  <th className="px-3 py-2.5">Issue Date</th>
-                  <th className="px-3 py-2.5">Due Date</th>
-                  <th className="px-3 py-2.5 text-right">Total</th>
-                  <th className="px-3 py-2.5 text-right">Paid</th>
-                  <th className="px-3 py-2.5 text-right">Balance Due</th>
-                  <th className="px-3 py-2.5">Status</th>
-                  <th className="px-3 py-2.5 text-right">Actions</th>
+                  <th className="px-2.5 py-2.5 whitespace-nowrap">Invoice #</th>
+                  <th className="px-2.5 py-2.5">Patient / Payer</th>
+                  <th className="px-2.5 py-2.5 whitespace-nowrap">Issue Date</th>
+                  <th className="px-2.5 py-2.5 whitespace-nowrap">Due Date</th>
+                  <th className="px-2.5 py-2.5 text-right whitespace-nowrap">Total</th>
+                  <th className="px-2.5 py-2.5 text-right whitespace-nowrap">Net Paid</th>
+                  <th className="px-2.5 py-2.5 text-right whitespace-nowrap">Balance Due</th>
+                  <th className="px-2.5 py-2.5 whitespace-nowrap">Status</th>
+                  <th className="px-2.5 py-2.5 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {paged.map((inv) => {
                   const bal = inv.status === 'VOID' ? 0 : Math.max(0, Number(inv.totalAmount) - Number(inv.paidAmount));
+                  const refunded = Number(inv.refundedAmount ?? 0);
                   return (
                     <tr key={inv.id} className="border-b border-slate-100 dark:border-slate-800/70 hover:bg-slate-50/70 dark:hover:bg-slate-900/50">
-                      <td className="px-3 py-2.5">
-                        <div className="font-medium">{inv.patient ? `${inv.patient.firstName} ${inv.patient.lastName}` : '—'}</div>
+                      <td className="px-2.5 py-2.5 font-mono text-xs font-semibold whitespace-nowrap text-slate-700 dark:text-slate-200">
+                        {inv.invoiceCode}
+                      </td>
+                      <td className="px-2.5 py-2.5">
+                        <div className="font-medium whitespace-nowrap">{inv.patient ? `${inv.patient.firstName} ${inv.patient.lastName}` : '—'}</div>
                         <div className="text-xs text-slate-500">{inv.payerName ?? 'Self-Pay'}</div>
                       </td>
-                      <td className="px-3 py-2.5 text-xs whitespace-nowrap">{fmtDateOnly(inv.issueDate ?? inv.createdAt)}</td>
-                      <td className="px-3 py-2.5 text-xs whitespace-nowrap">{fmtDateOnly(inv.dueDate)}</td>
-                      <td className="px-3 py-2.5 text-right font-medium">{fmtCurrency(Number(inv.totalAmount))}</td>
-                      <td className="px-3 py-2.5 text-right text-emerald-700 dark:text-emerald-400">{fmtCurrency(Number(inv.paidAmount))}</td>
-                      <td className={`px-3 py-2.5 text-right font-semibold ${bal > 0 ? 'text-rose-600' : 'text-slate-500'}`}>{fmtCurrency(bal)}</td>
-                      <td className="px-3 py-2.5"><Badge tone={tone(inv.status)}>{fmtEnum(inv.status)}</Badge></td>
-                      <td className="px-3 py-2.5 whitespace-nowrap text-right">
+                      <td className="px-2.5 py-2.5 text-xs whitespace-nowrap">{fmtDateOnly(inv.issueDate ?? inv.createdAt)}</td>
+                      <td className="px-2.5 py-2.5 text-xs whitespace-nowrap">{fmtDateOnly(inv.dueDate)}</td>
+                      <td className="px-2.5 py-2.5 text-right font-medium tabular-nums whitespace-nowrap">{fmtCurrency(Number(inv.totalAmount))}</td>
+                      <td className="px-2.5 py-2.5 text-right tabular-nums whitespace-nowrap">
+                        <div className="text-emerald-700 dark:text-emerald-400 font-medium">{fmtCurrency(Number(inv.paidAmount))}</div>
+                        {refunded > 0 && (
+                          <div className="text-[11px] text-rose-600">-{fmtCurrency(refunded)} ref.</div>
+                        )}
+                      </td>
+                      <td className={`px-2.5 py-2.5 text-right font-semibold tabular-nums whitespace-nowrap ${bal > 0 ? 'text-rose-600' : 'text-slate-500'}`}>{fmtCurrency(bal)}</td>
+                      <td className="px-2.5 py-2.5 whitespace-nowrap"><Badge tone={tone(inv.status)}>{fmtEnum(inv.status)}</Badge></td>
+                      <td className="px-2.5 py-2.5 whitespace-nowrap text-right">
                         <div className="inline-flex items-center gap-1">
                           <Button variant="ghost" className="py-1 px-1.5" onClick={() => setViewInv(inv)} title="View invoice"><Eye className="h-3.5 w-3.5" /></Button>
                           {inv.status !== 'VOID' && (
@@ -331,7 +352,7 @@ export function BillingPage() {
                     </tr>
                   );
                 })}
-                {paged.length === 0 && <tr><td colSpan={8} className="px-3 py-8 text-center text-sm text-slate-400">No invoices match your filters.</td></tr>}
+                {paged.length === 0 && <tr><td colSpan={9} className="px-3 py-8 text-center text-sm text-slate-400">No invoices match your filters.</td></tr>}
               </tbody>
             </table>
           )}

@@ -209,28 +209,29 @@ export function NursePortalPage() {
     <div className="space-y-5">
       {/* Nurse Profile Header */}
       <Card className="p-5">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="flex items-center gap-4 min-w-0">
-            <Avatar
-              src={profile.avatarUrl}
-              name={`${profile.firstName} ${profile.lastName}`}
-              size="xl"
-            />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 truncate">
-                  {profile.firstName} {profile.lastName}
-                </h1>
-                <Badge tone="teal">Nursing Station Portal</Badge>
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-center gap-4 min-w-0 flex-1">
+              <Avatar
+                src={profile.avatarUrl}
+                name={`${profile.firstName} ${profile.lastName}`}
+                size="xl"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 break-words">
+                    {profile.firstName} {profile.lastName}
+                  </h1>
+                  <Badge tone="teal">Nursing Station Portal</Badge>
+                </div>
+                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                  {profile.designation} · {profile.department}
+                </p>
+                <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+                  {profile.specialization} {profile.licenseNumber ? `· ${profile.licenseNumber}` : ''}
+                </p>
               </div>
-              <p className="text-sm text-slate-600 dark:text-slate-300 mt-0.5">
-                {profile.designation} · {profile.department}
-              </p>
-              <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-                {profile.specialization} {profile.licenseNumber ? `· ${profile.licenseNumber}` : ''}
-              </p>
             </div>
-          </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             {data.isAdminPreview && data.nurseOptions?.length > 0 && (
@@ -267,6 +268,7 @@ export function NursePortalPage() {
             <Button variant="secondary" onClick={() => setLeaveOpen(true)}>
               <Calendar className="h-4 w-4" /> Leave Request
             </Button>
+          </div>
           </div>
         </div>
       </Card>
@@ -370,8 +372,8 @@ export function NursePortalPage() {
                 className="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 flex flex-col justify-between gap-3 bg-white dark:bg-slate-900"
               >
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">
                       {bed.bedNumber} · <span className="font-normal text-slate-500">{bed.wardName}</span>
                     </span>
                     {bed.acuity ? (

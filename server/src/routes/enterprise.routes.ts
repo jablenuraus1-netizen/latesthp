@@ -561,7 +561,7 @@ router.get('/payer-contracts', async (_req, res) => {
       slaTurnaroundDays: meta.slaTurnaroundDays ?? 21,
       contactName: meta.contactName ?? `${c.provider.name} Claims Desk`,
       contactEmail: meta.contactEmail ?? c.provider.email ?? `claims@${c.provider.code.toLowerCase()}.insure`,
-      contactPhone: meta.contactPhone ?? c.provider.phone ?? '+1-800-555-0190',
+      contactPhone: meta.contactPhone ?? c.provider.phone ?? '+880-2-9880000',
       fileName: meta.fileName ?? null,
       rateCard: meta.rateCard ?? [
         { service: 'OPD Specialist Consultation', category: 'CONSULTATION', standardRate: 120, contractedRate: 95 },
@@ -861,13 +861,15 @@ router.patch('/credentialing/credentials/:id/verify', async (req: AuthRequest, r
 // 83. Workforce Analytics
 router.get('/workforce-analytics', async (req, res) => {
   const days = Math.max(7, Math.min(90, Number(req.query.days ?? 14)));
-  const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - days);
-  cutoff.setHours(0, 0, 0, 0);
+  const todayStart = new Date();
+  todayStart.setUTCHours(0, 0, 0, 0);
+  const todayEnd = new Date(todayStart.getTime() + 86400000);
+  const cutoff = new Date(todayStart);
+  cutoff.setUTCDate(cutoff.getUTCDate() - days);
 
   const [empCount, onLeaveCount, presentCount, leaveCount, payrollRows, depts, attRows, credCount, trainingCount] = await Promise.all([
     prisma.employee.count({ where: { deletedAt: null, status: 'ACTIVE' } }),
-    prisma.employee.count({ where: { deletedAt: null, status: 'ON_LEAVE' } }),
+    prisma.attendance.count({ where: { status: 'LEAVE', date: { gte: todayStart, lt: todayEnd } } }),
     prisma.attendance.count({ where: { status: 'PRESENT', date: { gte: cutoff } } }),
     prisma.leaveRequest.count({ where: { status: 'APPROVED' } }),
     prisma.payroll.findMany({ include: { employee: { select: { department: { select: { name: true } } } } } }),

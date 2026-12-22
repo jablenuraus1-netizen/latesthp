@@ -260,30 +260,30 @@ export function TrainingPage() {
           ) : filtered.length === 0 ? (
             <p className="p-6 text-sm text-slate-500">No training records match your filters.</p>
           ) : (
-            <table className="w-full text-sm text-left border-collapse">
+            <table className="w-full text-xs text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
-                  <th className="px-3.5 py-2.5">Employee</th>
-                  <th className="px-3.5 py-2.5">Department</th>
-                  <th className="px-3.5 py-2.5">Course Title</th>
-                  <th className="px-3.5 py-2.5">Category</th>
-                  <th className="px-3.5 py-2.5">Score</th>
-                  <th className="px-3.5 py-2.5">Completed</th>
-                  <th className="px-3.5 py-2.5">Expiry</th>
-                  <th className="px-3.5 py-2.5">Status</th>
-                  <th className="px-3.5 py-2.5 text-right">Actions</th>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
+                  <th className="px-2 py-2">Employee</th>
+                  <th className="px-2 py-2">Department</th>
+                  <th className="px-2 py-2 min-w-[180px]">Course Title</th>
+                  <th className="px-2 py-2">Category</th>
+                  <th className="px-2 py-2">Score</th>
+                  <th className="px-2 py-2">Completed</th>
+                  <th className="px-2 py-2">Expiry</th>
+                  <th className="px-2 py-2">Status</th>
+                  <th className="px-2 py-2 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((r: any) => (
                   <tr key={r.id} className="border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                    <td className="px-3.5 py-2.5 font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                    <td className="px-2 py-2 font-medium text-slate-900 dark:text-slate-100 max-w-[120px] leading-tight">
                       {r.employeeName}
                     </td>
-                    <td className="px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300">{r.departmentName}</td>
-                    <td className="px-3.5 py-2.5">
-                      <div className="flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-200">
-                        <GraduationCap className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                    <td className="px-2 py-2 text-xs text-slate-600 dark:text-slate-300 leading-tight">{r.departmentName}</td>
+                    <td className="px-2 py-2 min-w-[180px]">
+                      <div className="flex items-start gap-1.5 font-medium text-slate-800 dark:text-slate-200 leading-tight">
+                        <GraduationCap className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
                         <span>{r.title}</span>
                       </div>
                       <div className="flex items-center gap-2 mt-0.5">
@@ -295,17 +295,17 @@ export function TrainingPage() {
                         )}
                       </div>
                     </td>
-                    <td className="px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300">{r.category}</td>
-                    <td className="px-3.5 py-2.5 text-xs tabular-nums font-medium">
+                    <td className="px-2 py-2 text-xs text-slate-600 dark:text-slate-300 leading-tight">{r.category}</td>
+                    <td className="px-2 py-2 text-xs tabular-nums font-medium whitespace-nowrap">
                       {r.score !== null && r.score !== undefined ? `${r.score}%` : '—'}
                     </td>
-                    <td className="px-3.5 py-2.5 text-xs whitespace-nowrap">{fmtDateOnly(r.completedAt)}</td>
-                    <td className="px-3.5 py-2.5 text-xs whitespace-nowrap">{fmtDateOnly(r.expiryDate)}</td>
-                    <td className="px-3.5 py-2.5">
+                    <td className="px-2 py-2 text-[11px] whitespace-nowrap">{fmtDateOnly(r.completedAt)}</td>
+                    <td className="px-2 py-2 text-[11px] whitespace-nowrap">{fmtDateOnly(r.expiryDate)}</td>
+                    <td className="px-2 py-2 whitespace-nowrap">
                       <Badge tone={statusTone(r.status)}>{fmtEnum(r.status)}</Badge>
                     </td>
-                    <td className="px-3.5 py-2.5 text-right">
-                      <Button variant="secondary" className="px-2.5 py-1 text-xs" onClick={() => openEdit(r)}>
+                    <td className="px-2 py-2 text-right whitespace-nowrap">
+                      <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => openEdit(r)}>
                         <Pencil className="h-3 w-3" /> Edit
                       </Button>
                     </td>

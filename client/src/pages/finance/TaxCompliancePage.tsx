@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Code2, FileDown, FileJson, KeyRound, Pencil, Plus, QrCode, Receipt, Trash2 } from 'lucide-react';
+import { Banknote, CheckCircle2, Code2, FileDown, FileJson, FileText, KeyRound, Pencil, Plus, QrCode, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '../../lib/api';
 import { Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
@@ -151,10 +151,10 @@ export function TaxCompliancePage() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-4 flex items-center gap-3"><Receipt className="h-5 w-5 text-emerald-600" /><div><p className="text-xs text-slate-500">Live Invoice VAT Total</p><p className="text-xl font-bold text-emerald-600">{fmtCurrency(totalLiveVat)}</p></div></Card>
+        <Card className="p-4 flex items-center gap-3"><Banknote className="h-5 w-5 text-emerald-600" /><div><p className="text-xs text-slate-500">Live Invoice VAT Total</p><p className="text-xl font-bold text-emerald-600">{fmtCurrency(totalLiveVat)}</p></div></Card>
         <Card className="p-4 flex items-center gap-3"><CheckCircle2 className="h-5 w-5 text-teal-600" /><div><p className="text-xs text-slate-500">Filed / Paid Returns</p><p className="text-xl font-bold">{filings.filter((f) => f.status === 'FILED' || f.status === 'PAID').length}</p></div></Card>
         <Card className="p-4 flex items-center gap-3"><KeyRound className="h-5 w-5 text-blue-600" /><div><p className="text-xs text-slate-500">IRN Generated</p><p className="text-xl font-bold">{filings.filter((f) => Boolean(f.irn)).length}</p></div></Card>
-        <Card className="p-4 flex items-center gap-3"><Receipt className="h-5 w-5 text-amber-600" /><div><p className="text-xs text-slate-500">Pending Returns</p><p className="text-xl font-bold text-amber-600">{filings.filter((f) => f.status === 'PENDING').length}</p></div></Card>
+        <Card className="p-4 flex items-center gap-3"><FileText className="h-5 w-5 text-amber-600" /><div><p className="text-xs text-slate-500">Pending Returns</p><p className="text-xl font-bold text-amber-600">{filings.filter((f) => f.status === 'PENDING').length}</p></div></Card>
       </div>
 
       {summary.length > 0 && (

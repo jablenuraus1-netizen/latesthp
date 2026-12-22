@@ -3,20 +3,21 @@
   "version": "1.0.0",
   "private": true,
   "description": "Enterprise Hospital Management System (86 Modules)",
+  "workspaces": [
+    "server",
+    "client"
+  ],
   "scripts": {
-    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
-    "ensure:deps": "node -e \"const fs=require('fs'),cp=require('child_process');if(!fs.existsSync('server/node_modules/express'))cp.execSync('npm --prefix server install --no-audit --no-fund',{stdio:'inherit'});if(!fs.existsSync('client/node_modules/vite'))cp.execSync('npm --prefix client install --no-audit --no-fund',{stdio:'inherit'});\"",
-    "prisma:generate": "npx prisma generate --schema=prisma/schema.prisma && node -e \"const fs=require('fs'); fs.mkdirSync('server/node_modules/.prisma',{recursive:true}); fs.cpSync('node_modules/.prisma','server/node_modules/.prisma',{recursive:true}); fs.mkdirSync('server/node_modules/@prisma',{recursive:true}); fs.cpSync('node_modules/@prisma/client','server/node_modules/@prisma/client',{recursive:true});\"",
+    "prisma:generate": "npx prisma generate --schema=prisma/schema.prisma",
     "prisma:migrate": "DATABASE_URL=\"file:./dev.db\" npx prisma db push --schema=prisma/schema.prisma",
     "prisma:seed": "DATABASE_URL=\"file:./dev.db\" npx tsx prisma/seed.ts && DATABASE_URL=\"file:./dev.db\" npx tsx prisma/seed-phase2.ts && DATABASE_URL=\"file:./dev.db\" npx tsx prisma/seed-phase3.ts && DATABASE_URL=\"file:./dev.db\" npx tsx prisma/seed-phase4.ts && DATABASE_URL=\"file:./dev.db\" npx tsx prisma/seed-phase5.ts && DATABASE_URL=\"file:./dev.db\" npx tsx prisma/seed-missing.ts",
-    "prisma:setup": "node -e \"const fs=require('fs'),cp=require('child_process');const env={...process.env,DATABASE_URL:process.env.DATABASE_URL||'file:./dev.db'};if(!fs.existsSync('server/node_modules/.prisma/client')){cp.execSync('npm run prisma:generate',{stdio:'inherit',env});}if(!fs.existsSync('prisma/dev.db')){cp.execSync('npx prisma db push --schema=prisma/schema.prisma --skip-generate',{stdio:'inherit',env});for(const s of ['seed.ts','seed-phase2.ts','seed-phase3.ts','seed-phase4.ts','seed-phase5.ts','seed-missing.ts']){if(fs.existsSync('prisma/'+s))cp.execSync('npx tsx prisma/'+s,{stdio:'inherit',env});}}\"",
-    "setup": "npm run install:all && npm run prisma:generate && npm run prisma:migrate && npm run prisma:seed",
-    "dev:server": "npm --prefix server run dev",
-    "dev:client": "npm --prefix client run dev",
-    "dev": "npm run ensure:deps && npm run prisma:setup && node -e \"if(!require('fs').existsSync('client/dist/index.html'))require('child_process').execSync('npm --prefix client run build',{stdio:'inherit'})\" && ./node_modules/.bin/tsx server/src/index.ts",
-    "build": "npm run ensure:deps && npm run prisma:generate && npm --prefix server run build && npm --prefix client run build",
-    "start": "npm run ensure:deps && npm run prisma:setup && node server/dist/index.js",
-    "lint": "npm --prefix server run lint && npm --prefix client run lint"
+    "prisma:setup": "node server/scripts/setup-db.mjs",
+    "dev:server": "npm --workspace=server run dev",
+    "dev:client": "npm --workspace=client run dev",
+    "dev": "node server/scripts/setup-db.mjs && node -e \"if(!require('fs').existsSync('client/dist/index.html'))require('child_process').execSync('npm --workspace=client run build',{stdio:'inherit'})\" && npx tsx server/src/index.ts",
+    "build": "npm run prisma:generate && npm --workspace=server run build && npm --workspace=client run build",
+    "start": "node server/scripts/setup-db.mjs && node server/dist/index.js",
+    "lint": "npm --workspace=server run lint && npm --workspace=client run lint"
   },
   "devDependencies": {
     "@prisma/client": "^5.22.0",

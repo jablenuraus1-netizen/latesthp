@@ -131,50 +131,50 @@ export function OphthalmologyPage() {
         {isLoading ? (
           <p className="p-6 text-sm text-slate-500">Loading ophthalmology exams...</p>
         ) : (
-          <table className="w-full text-sm text-left border-collapse">
+          <table className="w-full text-xs text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
-                <th className="px-3.5 py-2.5">Patient / Date</th>
-                <th className="px-3.5 py-2.5">UCVA / BCVA</th>
-                <th className="px-3.5 py-2.5">IOP (mmHg)</th>
-                <th className="px-3.5 py-2.5">Structured Refraction Rx (OD / OS)</th>
-                <th className="px-3.5 py-2.5">Slit-Lamp / Fundus</th>
-                <th className="px-3.5 py-2.5 text-right">Rx</th>
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
+                <th className="px-2 py-2">Patient / Date</th>
+                <th className="px-2 py-2">UCVA / BCVA</th>
+                <th className="px-2 py-2">IOP (mmHg)</th>
+                <th className="px-2 py-2">Refraction Rx (OD / OS)</th>
+                <th className="px-2 py-2">Slit-Lamp / Fundus</th>
+                <th className="px-2 py-2 text-right">Rx</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((r: any) => (
                 <tr key={r.id} className="border-b border-slate-100 dark:border-slate-800/60 align-top">
-                  <td className="px-3.5 py-3">
-                    <div className="font-medium">{r.patientName}</div>
-                    <div className="text-xs text-slate-500 mt-0.5">{fmtDateOnly(r.recordedAt)}</div>
+                  <td className="px-2 py-2 leading-tight">
+                    <div className="font-medium text-slate-900 dark:text-slate-100">{r.patientName}</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">{fmtDateOnly(r.recordedAt)}</div>
                   </td>
-                  <td className="px-3.5 py-3 text-xs font-mono whitespace-nowrap">
-                    <div>UCVA: OD {r.ucvaRight || r.vaRight || '—'} · OS {r.ucvaLeft || r.vaLeft || '—'}</div>
-                    <div className="text-emerald-700 dark:text-emerald-400">BCVA: OD {r.bcvaRight || r.vaRight || '—'} · OS {r.bcvaLeft || r.vaLeft || '—'}</div>
+                  <td className="px-2 py-2 text-[11px] font-mono leading-tight">
+                    <div>U: OD {r.ucvaRight || r.vaRight || '—'} · OS {r.ucvaLeft || r.vaLeft || '—'}</div>
+                    <div className="text-emerald-700 dark:text-emerald-400">B: OD {r.bcvaRight || r.vaRight || '—'} · OS {r.bcvaLeft || r.vaLeft || '—'}</div>
                   </td>
-                  <td className="px-3.5 py-3 text-xs whitespace-nowrap space-y-1">
+                  <td className="px-2 py-2 text-[11px] space-y-1 leading-tight">
                     <div className={`font-mono font-semibold ${r.elevatedIop ? 'text-rose-600' : 'text-slate-700 dark:text-slate-200'}`}>
-                      OD {r.iopRight ?? '—'} mmHg · OS {r.iopLeft ?? '—'} mmHg
+                      OD {r.iopRight ?? '—'} · OS {r.iopLeft ?? '—'}
                     </div>
                     {r.elevatedIop ? (
-                      <Badge tone="rose"><AlertTriangle className="h-3 w-3 mr-1" /> Elevated IOP (&gt;21)</Badge>
+                      <Badge tone="rose" className="whitespace-nowrap"><AlertTriangle className="h-3 w-3 mr-0.5" /> Elevated (&gt;21)</Badge>
                     ) : (
                       <Badge tone="emerald">Normal</Badge>
                     )}
                   </td>
-                  <td className="px-3.5 py-3 text-xs font-mono whitespace-nowrap">
-                    <div><strong>OD:</strong> Sph {r.odSphere || 'Plano'} · Cyl {r.odCyl || '—'} · Axis {r.odAxis ? `${r.odAxis}°` : '—'} · Add {r.odAdd || '—'}</div>
-                    <div><strong>OS:</strong> Sph {r.osSphere || 'Plano'} · Cyl {r.osCyl || '—'} · Axis {r.osAxis ? `${r.osAxis}°` : '—'} · Add {r.osAdd || '—'}</div>
+                  <td className="px-2 py-2 text-[11px] font-mono leading-tight">
+                    <div><strong>OD:</strong> {r.odSphere || 'Plano'} / {r.odCyl || '—'} × {r.odAxis ? `${r.odAxis}°` : '—'} {r.odAdd ? `Add ${r.odAdd}` : ''}</div>
+                    <div><strong>OS:</strong> {r.osSphere || 'Plano'} / {r.osCyl || '—'} × {r.osAxis ? `${r.osAxis}°` : '—'} {r.osAdd ? `Add ${r.osAdd}` : ''}</div>
                     <div className="text-slate-500 mt-0.5">PD: {r.pdMm ? `${r.pdMm} mm` : '—'}</div>
                   </td>
-                  <td className="px-3.5 py-3 text-xs max-w-[260px] space-y-1">
-                    <div><span className="font-semibold text-slate-700 dark:text-slate-200">Slit-lamp:</span> {r.slitLampNotes || 'Clear media OU.'}</div>
+                  <td className="px-2 py-2 text-[11px] max-w-[200px] space-y-0.5 leading-tight">
+                    <div><span className="font-semibold text-slate-700 dark:text-slate-200">Slit:</span> {r.slitLampNotes || 'Clear media OU.'}</div>
                     <div><span className="font-semibold text-slate-700 dark:text-slate-200">Fundus:</span> {r.fundusNotes || 'Normal disc & macula OU.'}</div>
                   </td>
-                  <td className="px-3.5 py-3 text-right">
-                    <Button variant="secondary" className="px-2.5 py-1 text-xs" onClick={() => setPrintTarget(r)}>
-                      <Printer className="h-3.5 w-3.5" /> Print Rx
+                  <td className="px-2 py-2 text-right whitespace-nowrap">
+                    <Button variant="secondary" className="px-2 py-1 text-[11px]" onClick={() => setPrintTarget(r)}>
+                      <Printer className="h-3 w-3" /> Print Rx
                     </Button>
                   </td>
                 </tr>

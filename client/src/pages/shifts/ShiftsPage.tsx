@@ -284,17 +284,17 @@ export function ShiftsPage() {
             ) : filtered.length === 0 ? (
               <p className="p-6 text-sm text-slate-500">No shifts match your filters.</p>
             ) : (
-              <table className="w-full text-sm text-left border-collapse">
+              <table className="w-full text-xs text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
-                    <th className="px-3.5 py-2.5">Date</th>
-                    <th className="px-3.5 py-2.5">Employee</th>
-                    <th className="px-3.5 py-2.5">Department / Ward</th>
-                    <th className="px-3.5 py-2.5">Shift</th>
-                    <th className="px-3.5 py-2.5">Hours</th>
-                    <th className="px-3.5 py-2.5">Leave Check</th>
-                    <th className="px-3.5 py-2.5">Status</th>
-                    <th className="px-3.5 py-2.5 text-right">Actions</th>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
+                    <th className="px-2 py-2">Date</th>
+                    <th className="px-2 py-2">Employee</th>
+                    <th className="px-2 py-2">Department / Ward</th>
+                    <th className="px-2 py-2">Shift</th>
+                    <th className="px-2 py-2">Hours</th>
+                    <th className="px-2 py-2">Leave Check</th>
+                    <th className="px-2 py-2">Status</th>
+                    <th className="px-2 py-2 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -303,52 +303,52 @@ export function ShiftsPage() {
                     const hrs = s.shiftType === 'ON_CALL' ? 'Flexible' : `${canon?.startTime ?? s.startTime} – ${canon?.endTime ?? s.endTime}`;
                     return (
                       <tr key={s.id} className="border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                        <td className="px-3.5 py-2.5 whitespace-nowrap font-medium">{fmtDateOnly(s.date)}</td>
-                        <td className="px-3.5 py-2.5">
-                          <div className="flex items-center gap-2.5">
+                        <td className="px-2 py-2 whitespace-nowrap font-medium">{fmtDateOnly(s.date)}</td>
+                        <td className="px-2 py-2">
+                          <div className="flex items-center gap-2">
                             <Avatar
                               src={s.employee?.avatarUrl}
                               name={`${s.employee?.firstName ?? ''} ${s.employee?.lastName ?? ''}`.trim()}
                               size="sm"
                             />
-                            <div className="min-w-0">
+                            <div className="min-w-0 leading-tight">
                               <div className="font-medium text-slate-900 dark:text-slate-100">
                                 {s.employee?.firstName} {s.employee?.lastName}
                               </div>
-                              <div className="text-xs text-slate-500">
+                              <div className="text-[11px] text-slate-500">
                                 {s.employee?.designation ?? '—'}
                               </div>
                             </div>
                           </div>
                         </td>
-                        <td className="px-3.5 py-2.5 text-xs">
+                        <td className="px-2 py-2 text-[11px] leading-tight">
                           <div className="text-slate-700 dark:text-slate-300">{s.employee?.department?.name ?? '—'}</div>
                           {s.wardName && <div className="text-slate-500">{s.wardName}</div>}
                         </td>
-                        <td className="px-3.5 py-2.5">
+                        <td className="px-2 py-2 whitespace-nowrap">
                           <Badge tone={shiftTone(s.shiftType)}>{fmtEnum(s.shiftType)}</Badge>
                         </td>
-                        <td className="px-3.5 py-2.5 text-xs font-mono whitespace-nowrap">{hrs}</td>
-                        <td className="px-3.5 py-2.5">
+                        <td className="px-2 py-2 text-[11px] font-mono whitespace-nowrap">{hrs}</td>
+                        <td className="px-2 py-2 whitespace-nowrap">
                           {s.hasLeaveConflict ? (
                             <Badge tone="orange" className="gap-1">
-                              <AlertTriangle className="h-3 w-3" /> Leave Conflict
+                              <AlertTriangle className="h-3 w-3" /> Conflict
                             </Badge>
                           ) : (
                             <Badge tone="emerald">Clear</Badge>
                           )}
                         </td>
-                        <td className="px-3.5 py-2.5">
+                        <td className="px-2 py-2 whitespace-nowrap">
                           <Badge tone={s.status === 'SCHEDULED' ? 'emerald' : 'neutral'}>{fmtEnum(s.status)}</Badge>
                         </td>
-                        <td className="px-3.5 py-2.5">
-                          <div className="flex items-center justify-end gap-1.5">
-                            <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => openEdit(s)}>
-                              <Pencil className="h-3 w-3" /> Edit / Swap
+                        <td className="px-2 py-2 whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-1">
+                            <Button variant="secondary" title="Edit / Swap shift" className="px-2 py-1 text-xs whitespace-nowrap" onClick={() => openEdit(s)}>
+                              <Pencil className="h-3 w-3" /> Edit
                             </Button>
                             <Button
                               variant="secondary"
-                              className="px-2 py-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50"
+                              className="px-2 py-1 text-xs border-rose-300 text-rose-700 hover:bg-rose-50 whitespace-nowrap"
                               onClick={() => delMut.mutate(s.id)}
                             >
                               <Trash2 className="h-3 w-3" /> Delete

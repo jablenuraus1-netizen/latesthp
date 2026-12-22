@@ -25,6 +25,7 @@ import {
   fmtDateOnly,
   fmtDateTime,
   fmtEnum,
+  fmtQueueToken,
   sortByNameAsc,
 } from '../../lib/utils';
 import { Badge, Button, Card, Input, Select, Skeleton } from '../../components/ui/Primitives';
@@ -256,16 +257,16 @@ export function DoctorPortalPage() {
     <div className="space-y-5">
       {/* Physician Profile Header */}
       <Card className="p-5">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="flex items-center gap-4 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-[260px] flex-1">
             <Avatar
               src={profile.avatarUrl}
               name={`Dr. ${profile.firstName} ${profile.lastName}`}
               size="xl"
             />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 truncate">
+                <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 whitespace-normal break-words">
                   Dr. {profile.firstName} {profile.lastName}
                 </h1>
                 <Badge tone="emerald">Physician Workspace</Badge>
@@ -273,7 +274,7 @@ export function DoctorPortalPage() {
               <p className="text-sm text-slate-600 dark:text-slate-300 mt-0.5">
                 {profile.designation} · {profile.department}
               </p>
-              <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+              <p className="text-xs text-slate-500 mt-0.5 tabular-nums break-words">
                 {profile.licenseNumber ? `${t('License')} ${profile.licenseNumber}` : t('Verified Physician')} · {profile.email}
                 {Number(profile.consultationFee ?? 0) > 0 && (
                   <> · <span className="font-semibold text-emerald-700 dark:text-emerald-400">{t('Visit Fee')}: {fmtCurrency(Number(profile.consultationFee), 0)}</span></>
@@ -289,7 +290,7 @@ export function DoctorPortalPage() {
             {data.isAdminPreview && data.doctorOptions?.length > 0 && (
               <Select
                 aria-label="Preview Doctor Profile"
-                className="w-56 text-xs"
+                className="w-auto min-w-[280px] sm:min-w-[320px] max-w-full text-xs"
                 value={selectedDoctorId || profile.id}
                 onChange={(e) => setSelectedDoctorId(e.target.value)}
               >
@@ -361,29 +362,29 @@ export function DoctorPortalPage() {
         </Card>
       </div>
 
-      {/* Next Patient Focus + Appointment Queue */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      {/* Next Patient Focus + Full-Width Consultation Queue */}
+      <div className="grid grid-cols-1 gap-5 items-start">
         {/* Next Patient Card */}
-        <Card className="xl:col-span-4 p-5 space-y-4">
+        <Card className="p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Next Patient in Queue</h2>
             {next && <Badge tone={appointmentStatusTone(next.status)}>{fmtEnum(next.status)}</Badge>}
           </div>
 
           {next ? (
-            <>
-              <div className="flex items-center gap-3.5">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+              <div className="lg:col-span-4 flex items-center gap-3.5 min-w-0">
                 <Avatar
                   src={next.patient?.photoUrl}
                   name={`${next.patient?.firstName ?? ''} ${next.patient?.lastName ?? ''}`}
                   size="lg"
                 />
                 <div className="min-w-0">
-                  <p className="text-base font-bold text-slate-900 dark:text-slate-100 truncate">
+                  <p className="text-base font-bold text-slate-900 dark:text-slate-100 break-words">
                     {next.patient?.firstName} {next.patient?.lastName}
                   </p>
                   <p className="text-xs text-slate-500 tabular-nums">
-                    {t('Token')} #{tn(next.queueNumber ?? '—')} · {fmtEnum(next.visitType)}
+                    {t('Token')} {fmtQueueToken(next.queueNumber, profile)} · {fmtEnum(next.visitType)}
                   </p>
                   <p className="text-xs text-slate-500 mt-0.5">
                     {t('Blood')} {next.patient?.bloodGroup ?? 'N/A'} · {fmtDateTime(next.scheduledAt)}
@@ -391,7 +392,7 @@ export function DoctorPortalPage() {
                 </div>
               </div>
 
-              <div className="rounded-lg bg-slate-50 dark:bg-slate-800/50 p-3 space-y-1.5 text-xs">
+              <div className="lg:col-span-4 rounded-lg bg-slate-50 dark:bg-slate-800/50 p-3 space-y-1.5 text-xs">
                 <p className="font-medium text-slate-700 dark:text-slate-200">
                   {isBn ? 'প্রধান সমস্যা:' : 'Chief Complaint:'}{' '}
                   <span className="font-normal text-slate-600 dark:text-slate-300">
@@ -410,7 +411,7 @@ export function DoctorPortalPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="lg:col-span-4 grid grid-cols-2 gap-2">
                 {next.status !== 'IN_PROGRESS' && next.status !== 'COMPLETED' && (
                   <Button
                     onClick={() => statusMut.mutate({ id: next.id, status: 'IN_PROGRESS' })}
@@ -437,14 +438,14 @@ export function DoctorPortalPage() {
                   Open Full EMR
                 </Button>
               </div>
-            </>
+            </div>
           ) : (
             <p className="text-sm text-slate-500 py-6 text-center">No active consultations in queue.</p>
           )}
         </Card>
 
         {/* Appointment Queue Table */}
-        <Card className="xl:col-span-8 p-5 space-y-4">
+        <Card className="p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Consultation Queue</h2>
@@ -477,53 +478,51 @@ export function DoctorPortalPage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left text-xs">
+            <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
                 <tr>
-                  <th className="py-2.5 pr-3 font-medium">Token</th>
-                  <th className="py-2.5 pr-3 font-medium">Patient</th>
-                  <th className="py-2.5 pr-3 font-medium">Schedule</th>
-                  <th className="py-2.5 pr-3 font-medium">Reason</th>
-                  <th className="py-2.5 pr-3 font-medium">Status</th>
-                  <th className="py-2.5 text-right font-medium">Quick Actions</th>
+                  <th className="py-2 px-2 font-medium whitespace-nowrap">Token</th>
+                  <th className="py-2 px-2 font-medium whitespace-nowrap">Patient</th>
+                  <th className="py-2 px-2 font-medium whitespace-nowrap">Schedule</th>
+                  <th className="py-2 px-2 font-medium whitespace-nowrap">Reason</th>
+                  <th className="py-2 px-2 font-medium whitespace-nowrap">Status</th>
+                  <th className="py-2 pl-2 pr-1 text-right font-medium whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                 {filteredQueue.slice(0, 10).map((appt: any) => (
                   <tr key={appt.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 pr-3 font-mono font-semibold tabular-nums">
-                      #{tn(appt.queueNumber ?? '—')}
+                    <td className="py-2 px-2 font-mono font-semibold tabular-nums whitespace-nowrap">
+                      {fmtQueueToken(appt.queueNumber, appt.doctor ?? profile)}
                     </td>
-                    <td className="py-2.5 pr-3">
-                      <div className="flex items-center gap-2.5">
+                    <td className="py-2 px-2">
+                      <div className="flex items-center gap-2">
                         <Avatar
                           src={appt.patient?.photoUrl}
                           name={`${appt.patient?.firstName ?? ''} ${appt.patient?.lastName ?? ''}`}
                           size="sm"
                         />
-                        <div>
-                          <p className="font-medium text-slate-900 dark:text-slate-100">
-                            {appt.patient?.firstName} {appt.patient?.lastName}
-                          </p>
-                        </div>
+                        <p className="font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                          {appt.patient?.firstName} {appt.patient?.lastName}
+                        </p>
                       </div>
                     </td>
-                    <td className="py-2.5 pr-3 tabular-nums text-slate-600 dark:text-slate-300">
+                    <td className="py-2 px-2 tabular-nums text-slate-600 dark:text-slate-300 whitespace-nowrap">
                       <div>{fmtDateTime(appt.scheduledAt)}</div>
                       <div className="text-[11px] text-slate-400">{fmtEnum(appt.visitType)}</div>
                     </td>
-                    <td className="py-2.5 pr-3 max-w-[180px] truncate text-slate-600 dark:text-slate-300">
+                    <td className="py-2 px-2 max-w-[140px] truncate text-slate-600 dark:text-slate-300">
                       {appt.reason || 'Consultation'}
                     </td>
-                    <td className="py-2.5 pr-3">
+                    <td className="py-2 px-2 whitespace-nowrap">
                       <Badge tone={appointmentStatusTone(appt.status)}>{fmtEnum(appt.status)}</Badge>
                     </td>
-                    <td className="py-2.5 text-right">
-                      <div className="inline-flex items-center gap-1.5">
+                    <td className="py-2 pl-2 pr-1 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1">
                         {appt.status === 'SCHEDULED' || appt.status === 'CONFIRMED' ? (
                           <Button
                             variant="secondary"
-                            className="px-2.5 py-1 text-xs"
+                            className="px-2 py-1 text-[11px] whitespace-nowrap"
                             onClick={() => statusMut.mutate({ id: appt.id, status: 'IN_PROGRESS' })}
                           >
                             Start
@@ -531,7 +530,7 @@ export function DoctorPortalPage() {
                         ) : null}
                         {appt.status === 'CHECKED_IN' ? (
                           <Button
-                            className="px-2.5 py-1 text-xs"
+                            className="px-2 py-1 text-[11px] whitespace-nowrap"
                             onClick={() => statusMut.mutate({ id: appt.id, status: 'IN_PROGRESS' })}
                           >
                             Call In
@@ -539,7 +538,7 @@ export function DoctorPortalPage() {
                         ) : null}
                         {appt.status === 'IN_PROGRESS' ? (
                           <Button
-                            className="px-2.5 py-1 text-xs"
+                            className="px-2 py-1 text-[11px] whitespace-nowrap"
                             onClick={() => statusMut.mutate({ id: appt.id, status: 'COMPLETED' })}
                           >
                             Complete
@@ -547,7 +546,7 @@ export function DoctorPortalPage() {
                         ) : null}
                         <Button
                           variant="ghost"
-                          className="px-2 py-1 text-xs"
+                          className="px-1.5 py-1 text-[11px] whitespace-nowrap"
                           onClick={() => navigate(`/emr?patientId=${appt.patientId}`)}
                         >
                           EMR
@@ -623,23 +622,23 @@ export function DoctorPortalPage() {
             <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">Active Ward Inpatients</p>
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {(data.inpatients ?? []).slice(0, 5).map((adm: any) => (
-                <div key={adm.id} className="py-2 flex items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                <div key={adm.id} className="py-2.5 flex items-start justify-between gap-3 text-xs">
+                  <div className="flex items-start gap-2.5 min-w-0 flex-1">
                     <Avatar
                       src={adm.patient?.photoUrl}
                       name={`${adm.patient?.firstName ?? ''} ${adm.patient?.lastName ?? ''}`}
                       size="sm"
                     />
-                    <div className="min-w-0">
-                      <p className="font-medium text-slate-900 dark:text-slate-100 truncate">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-slate-900 dark:text-slate-100">
                         {adm.patient?.firstName} {adm.patient?.lastName}
                       </p>
-                      <p className="text-[11px] text-slate-500 truncate">
+                      <p className="text-[11px] text-slate-500 whitespace-normal break-words leading-snug mt-0.5">
                         {adm.bedLabel} · {adm.diagnosis || 'Under Inpatient Observation'}
                       </p>
                     </div>
                   </div>
-                  <Button variant="secondary" className="px-2.5 py-1 text-xs" onClick={() => openSoapFor(adm.patientId)}>
+                  <Button variant="secondary" className="px-2.5 py-1 text-xs shrink-0 whitespace-nowrap" onClick={() => openSoapFor(adm.patientId)}>
                     Round Note
                   </Button>
                 </div>

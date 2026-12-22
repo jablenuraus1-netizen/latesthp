@@ -79,12 +79,12 @@ export function InsurancePage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
+      <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Insurance Claims</h1>
           <p className="text-sm text-slate-500">Submit payer claims with ICD-10/CPT coding, pre-auth numbers, partial approvals, and denial tracking.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <Button variant="secondary" onClick={() => downloadAuthFile('/api/insurance/export/csv', 'insurance-claims-export.csv')}>
             <FileDown className="h-4 w-4" /> Export CSV
           </Button>

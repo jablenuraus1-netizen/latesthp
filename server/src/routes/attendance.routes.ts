@@ -12,7 +12,7 @@ router.use(authenticate);
 
 router.get('/', async (req, res) => {
   const dateParam = req.query.date ? new Date(String(req.query.date)) : new Date();
-  dateParam.setHours(0, 0, 0, 0);
+  dateParam.setUTCHours(0, 0, 0, 0);
   const nextDay = new Date(dateParam.getTime() + 86400000);
   const [items, shifts] = await Promise.all([
     prisma.attendance.findMany({
@@ -74,7 +74,7 @@ router.get('/export/csv', async (_req, res) => {
 
 router.post('/', validateBody(attendanceSchema), async (req: AuthRequest, res) => {
   const dt = new Date(req.body.date);
-  dt.setHours(0, 0, 0, 0);
+  dt.setUTCHours(0, 0, 0, 0);
   const isLeaveOrAbsent = ['LEAVE', 'ABSENT', 'HOLIDAY'].includes(req.body.status);
   const overtime = isLeaveOrAbsent ? 0 : Number(req.body.overtime ?? 0);
   const checkIn = isLeaveOrAbsent ? null : req.body.checkIn ? new Date(String(req.body.checkIn)) : new Date(dt.getTime() + 9 * 3600000);
@@ -99,7 +99,7 @@ router.post('/', validateBody(attendanceSchema), async (req: AuthRequest, res) =
 router.post('/bulk', async (req: AuthRequest, res) => {
   const { date, status = 'PRESENT', departmentId, employeeIds } = req.body ?? {};
   const dt = date ? new Date(String(date)) : new Date();
-  dt.setHours(0, 0, 0, 0);
+  dt.setUTCHours(0, 0, 0, 0);
   const emps = await prisma.employee.findMany({
     where: {
       deletedAt: null,

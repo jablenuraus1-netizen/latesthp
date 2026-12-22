@@ -197,17 +197,17 @@ export function OncologyPage() {
         {isLoading ? (
           <p className="p-6 text-sm text-slate-500">Loading chemotherapy protocols...</p>
         ) : (
-          <table className="w-full text-sm text-left border-collapse">
+          <table className="w-full text-xs text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
-                <th className="px-3.5 py-2.5">Patient</th>
-                <th className="px-3.5 py-2.5">Diagnosis / TNM Stage</th>
-                <th className="px-3.5 py-2.5">Regimen &amp; BSA Dose</th>
-                <th className="px-3.5 py-2.5">Cycle Progress</th>
-                <th className="px-3.5 py-2.5">Pre-Chemo Lab Gates</th>
-                <th className="px-3.5 py-2.5">CTCAE Toxicity</th>
-                <th className="px-3.5 py-2.5">Status / Sign-Off</th>
-                <th className="px-3.5 py-2.5 text-right">Actions</th>
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
+                <th className="px-2 py-2">Patient</th>
+                <th className="px-2 py-2">Diagnosis / Stage</th>
+                <th className="px-2 py-2">Regimen &amp; BSA</th>
+                <th className="px-2 py-2">Cycle</th>
+                <th className="px-2 py-2">Lab Gates</th>
+                <th className="px-2 py-2">CTCAE</th>
+                <th className="px-2 py-2">Status</th>
+                <th className="px-2 py-2 text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -222,96 +222,99 @@ export function OncologyPage() {
                 const biliOk = Number(r.bilirubin ?? 0.8) <= 1.5;
                 return (
                   <tr key={r.id} className="border-b border-slate-100 dark:border-slate-800/60 align-top">
-                    <td className="px-3.5 py-3">
+                    <td className="px-2 py-2 leading-tight">
                       <div className="font-medium text-slate-900 dark:text-slate-100">{r.patientName}</div>
-                      <div className="text-xs text-slate-500 mt-0.5">{r.infusionChair ?? 'Chair A-01'}</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">{r.infusionChair ?? 'Chair A-01'}</div>
                     </td>
-                    <td className="px-3.5 py-3 max-w-[200px]">
+                    <td className="px-2 py-2 max-w-[145px] leading-tight">
                       <div className="font-medium text-slate-800 dark:text-slate-200">{r.diagnosis ?? 'Solid Tumor Protocol'}</div>
-                      <div className="text-xs font-mono text-slate-500 mt-0.5">{r.tnmStage ?? 'Stage II'}</div>
+                      <div className="text-[10px] font-mono text-slate-500 mt-0.5">{r.tnmStage ?? 'Stage II'}</div>
                     </td>
-                    <td className="px-3.5 py-3 text-xs whitespace-nowrap">
-                      <div className="font-semibold text-sm text-slate-900 dark:text-slate-100">{r.regimen}</div>
+                    <td className="px-2 py-2 text-[11px] leading-tight">
+                      <div className="font-semibold text-xs text-slate-900 dark:text-slate-100">{r.regimen}</div>
                       <div className="font-mono text-slate-600 dark:text-slate-300 mt-0.5">
-                        BSA {r.bsaM2 ? Number(r.bsaM2).toFixed(2) : '1.78'} m² · {r.doseMgPerM2 ?? 85} mg/m²
+                        BSA {r.bsaM2 ? Number(r.bsaM2).toFixed(2) : '1.78'} · {r.doseMgPerM2 ?? 85} mg/m²
                       </div>
                       <div className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
                         Total: {r.calculatedDoseMg ?? Math.round((r.bsaM2 ?? 1.78) * (r.doseMgPerM2 ?? 85))} mg
                       </div>
                     </td>
-                    <td className="px-3.5 py-3 min-w-[160px]">
-                      <div className="flex items-center justify-between text-xs mb-1">
-                        <span className="font-medium">Cycle {cycle} of {total}</span>
+                    <td className="px-2 py-2 min-w-[105px]">
+                      <div className="flex items-center justify-between text-[11px] mb-1">
+                        <span className="font-medium">C{cycle}/{total}</span>
                         <span className="font-mono text-slate-500">{pct}%</span>
                       </div>
-                      <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                      <div className="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                         <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${pct}%` }} />
                       </div>
-                      <div className="text-[11px] text-slate-500 mt-1">
-                        {r.cycleDate ? fmtDateOnly(r.cycleDate) : '—'} → {r.nextCycleDate ? fmtDateOnly(r.nextCycleDate) : '—'}
+                      <div className="text-[10px] text-slate-500 mt-1 leading-tight">
+                        <div>{r.cycleDate ? fmtDateOnly(r.cycleDate) : '—'}</div>
+                        <div>→ {r.nextCycleDate ? fmtDateOnly(r.nextCycleDate) : '—'}</div>
                       </div>
                     </td>
-                    <td className="px-3.5 py-3 text-xs">
+                    <td className="px-2 py-2 text-[10px] leading-tight">
                       <div className="mb-1">
                         {r.labCleared ? (
-                          <Badge tone="emerald"><CheckCircle2 className="h-3 w-3 mr-1" /> Cleared</Badge>
+                          <Badge tone="emerald"><CheckCircle2 className="h-3 w-3 mr-0.5" /> Cleared</Badge>
                         ) : (
-                          <Badge tone="rose"><AlertTriangle className="h-3 w-3 mr-1" /> Hold</Badge>
+                          <Badge tone="rose"><AlertTriangle className="h-3 w-3 mr-0.5" /> Hold</Badge>
                         )}
                       </div>
-                      <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 font-mono text-[11px]">
+                      <div className="grid grid-cols-2 gap-x-1.5 gap-y-0.5 font-mono">
                         <span className={ancOk ? 'text-slate-600 dark:text-slate-300' : 'text-rose-600 font-semibold'}>ANC {r.anc}</span>
                         <span className={pltOk ? 'text-slate-600 dark:text-slate-300' : 'text-rose-600 font-semibold'}>Plt {r.platelets}</span>
                         <span className={altOk ? 'text-slate-600 dark:text-slate-300' : 'text-rose-600 font-semibold'}>ALT {r.alt}</span>
                         <span className={biliOk ? 'text-slate-600 dark:text-slate-300' : 'text-rose-600 font-semibold'}>Bili {r.bilirubin}</span>
                       </div>
                     </td>
-                    <td className="px-3.5 py-3 space-y-1">
-                      <Badge tone={CTCAE_TONE[grade] ?? 'neutral'}>{CTCAE_LABEL[grade] ?? `Grade ${grade}`}</Badge>
-                      <div className="text-xs text-slate-600 dark:text-slate-400">{r.toxicity || 'No reported toxicity'}</div>
+                    <td className="px-2 py-2 space-y-1 max-w-[115px] leading-tight">
+                      <Badge tone={CTCAE_TONE[grade] ?? 'neutral'} className="whitespace-nowrap">G{grade} · {(CTCAE_LABEL[grade] ?? '').split('·')[1]?.trim() || '—'}</Badge>
+                      <div className="text-[11px] text-slate-600 dark:text-slate-400">{r.toxicity || 'None'}</div>
                     </td>
-                    <td className="px-3.5 py-3 space-y-1">
+                    <td className="px-2 py-2 space-y-1 leading-tight">
                       <Badge tone={STATUS_TONE[r.status] ?? 'neutral'}>{fmtEnum(r.status)}</Badge>
                       {r.pharmacySignedBy ? (
-                        <div className="text-[11px] text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+                        <div className="text-[10px] text-emerald-700 dark:text-emerald-400 flex items-center gap-0.5">
                           <ShieldCheck className="h-3 w-3 shrink-0" />
-                          <span>Signed ({r.pharmacySignedBy.split('@')[0]})</span>
+                          <span className="truncate max-w-[85px]" title={r.pharmacySignedBy}>{r.pharmacySignedBy.split('@')[0]}</span>
                         </div>
                       ) : (
-                        <div className="text-[11px] text-amber-600">Awaiting pharmacy</div>
+                        <div className="text-[10px] text-amber-600">Awaiting Rx</div>
                       )}
                     </td>
-                    <td className="px-3.5 py-3 text-right">
-                      <div className="flex flex-col items-end gap-1.5">
+                    <td className="px-2 py-2 text-right whitespace-nowrap">
+                      <div className="flex flex-col items-end gap-1">
                         {!r.pharmacySignedBy && (
                           <Button
                             variant="secondary"
-                            className="px-2.5 py-1 text-xs"
+                            className="px-2 py-1 text-[11px]"
                             disabled={patchMut.isPending}
                             onClick={() => patchMut.mutate({ id: r.id, payload: { pharmacySignOff: true } })}
                           >
-                            <FileCheck2 className="h-3.5 w-3.5" /> Sign Off
+                            <FileCheck2 className="h-3 w-3" /> Sign Off
                           </Button>
                         )}
                         <Button
                           variant="secondary"
-                          className="px-2.5 py-1 text-xs"
+                          title="Update CTCAE Grade"
+                          className="px-2 py-1 text-[11px]"
                           onClick={() => {
                             setSelected(r);
                             setEditGrade(String(r.ctcaeGrade ?? 0));
                             setEditTox(r.toxicity || 'None');
                           }}
                         >
-                          Update Grade
+                          Grade
                         </Button>
                         {cycle < total && r.status === 'ACTIVE' && (
                           <Button
                             variant="ghost"
-                            className="px-2 py-1 text-xs text-emerald-700 dark:text-emerald-400"
+                            title="Advance Cycle"
+                            className="px-1.5 py-0.5 text-[11px] text-emerald-700 dark:text-emerald-400"
                             disabled={patchMut.isPending || !r.labCleared}
                             onClick={() => patchMut.mutate({ id: r.id, payload: { cycle: cycle + 1 } })}
                           >
-                            Advance Cycle
+                            Advance
                           </Button>
                         )}
                       </div>
