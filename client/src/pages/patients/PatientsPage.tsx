@@ -19,7 +19,7 @@ import {
 import { apiFetch } from '../../lib/api';
 import { fmtEnum, sortByNameAsc } from '../../lib/utils';
 import { BLOOD_GROUPS, GUARDIAN_RELATIONS } from '../../lib/options';
-import { Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
+import { Badge, Button, Card, Input, Select, Skeleton } from '../../components/ui/Primitives';
 import { QuickModal, downloadAuthFile } from '../../components/ui/QuickModal';
 import { Avatar } from '../../components/ui/Avatar';
 import { PhotoUploader } from '../../components/ui/PhotoUploader';
@@ -287,8 +287,8 @@ export function PatientsPage() {
       </div>
 
       <Card className="p-4 space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 items-center">
-          <div className="relative lg:col-span-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(190px,2fr)_minmax(118px,1fr)_minmax(156px,1.2fr)_minmax(122px,1fr)_auto] gap-3 items-center">
+          <div className="relative">
             <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <Input
               value={search}
@@ -349,7 +349,7 @@ export function PatientsPage() {
               </option>
             ))}
           </Select>
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-3 lg:pl-2">
             <label className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
               <input
                 type="checkbox"
@@ -502,7 +502,11 @@ export function PatientsPage() {
         {/* Pagination */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500">
           <span>
-            {t(`Showing ${items.length === 0 ? 0 : (page - 1) * limit + 1}–${Math.min(page * limit, total)} of ${total} patients`)}
+            {isLoading ? (
+              <Skeleton className="h-4 w-36 inline-block align-middle" />
+            ) : (
+              t(`Showing ${items.length === 0 ? 0 : (page - 1) * limit + 1}–${Math.min(page * limit, total)} of ${total} patients`)
+            )}
           </span>
           <div className="flex items-center gap-2">
             <Button

@@ -297,7 +297,7 @@ export function ClinicalAuditPage() {
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Sample Size vs. Compliance Against Target</h2>
             <p className="text-xs text-slate-500">Observed chart/case sample volume (bars) paired with actual compliance % and institutional target %.</p>
           </div>
-          <span className="text-xs text-slate-500 tabular-nums">{chartData.length} active audit cycles</span>
+          <span className="text-xs text-slate-500 tabular-nums">{chartData.length} active audit {chartData.length === 1 ? 'cycle' : 'cycles'}</span>
         </div>
         {chartData.length === 0 ? (
           <div className="h-56 flex items-center justify-center text-sm text-slate-500">Record a clinical audit to populate compliance analytics.</div>

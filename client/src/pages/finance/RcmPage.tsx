@@ -5,7 +5,7 @@ import { Activity, ArrowRight, CheckCircle2, Clock, FileDown, TrendingUp, Wallet
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { apiFetch } from '../../lib/api';
 import { Badge, Button, Card, Input } from '../../components/ui/Primitives';
-import { downloadCsvFile, fmtCurrency, fmtEnum } from '../../lib/utils';
+import { downloadCsvFile, fmtCurrency, fmtEnum, fmtPlural } from '../../lib/utils';
 
 export function RcmPage() {
   const [from, setFrom] = useState('');
@@ -71,7 +71,7 @@ export function RcmPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Card className="p-4 flex items-center gap-3"><Wallet className="h-5 w-5 text-emerald-600 shrink-0" /><div><p className="text-xs text-slate-500">Total Billed / Collected</p><p className="text-lg font-bold">{fmtCurrency(totals.totalBilled)}</p><p className="text-xs text-emerald-600">Collected: {fmtCurrency(totals.totalCollected)} ({totals.collectionRate}%)</p></div></Card>
         <Card className="p-4 flex items-center gap-3"><Clock className="h-5 w-5 text-amber-600 shrink-0" /><div><p className="text-xs text-slate-500">Days in AR</p><p className="text-2xl font-bold">{totals.daysInAr}d</p><p className="text-xs text-slate-500">Open AR: {fmtCurrency(totals.totalOutstanding)}</p></div></Card>
-        <Card className="p-4 flex items-center gap-3"><CheckCircle2 className="h-5 w-5 text-teal-600 shrink-0" /><div><p className="text-xs text-slate-500">Clean Claim Rate</p><p className="text-2xl font-bold text-teal-600">{totals.cleanClaimRate}%</p><p className="text-xs text-slate-500">{totals.totalClaims} total claim(s)</p></div></Card>
+        <Card className="p-4 flex items-center gap-3"><CheckCircle2 className="h-5 w-5 text-teal-600 shrink-0" /><div><p className="text-xs text-slate-500">Clean Claim Rate</p><p className="text-2xl font-bold text-teal-600">{totals.cleanClaimRate}%</p><p className="text-xs text-slate-500">{fmtPlural(Number(totals.totalClaims ?? 0), 'total claim')}</p></div></Card>
         <Card className="p-4 flex items-center gap-3"><Activity className="h-5 w-5 text-rose-600 shrink-0" /><div><p className="text-xs text-slate-500">Denial Rate</p><p className="text-2xl font-bold text-rose-600">{totals.denialRate}%</p><p className="text-xs text-slate-500">Approved: {fmtCurrency(totals.totalApproved)}</p></div></Card>
       </div>
 
@@ -151,7 +151,7 @@ export function RcmPage() {
                   <div key={b.bucket} className="rounded-lg bg-slate-50 dark:bg-slate-900 p-2.5 border border-slate-200 dark:border-slate-800">
                     <p className="text-slate-500">{b.bucket}</p>
                     <p className="font-bold text-sm">{fmtCurrency(Number(b.amount))}</p>
-                    <p className="text-[11px] text-slate-400">{b.count} invoice(s)</p>
+                    <p className="text-[11px] text-slate-400">{fmtPlural(Number(b.count ?? 0), 'invoice')}</p>
                   </div>
                 ))}
               </div>
@@ -160,7 +160,7 @@ export function RcmPage() {
             <Card className="p-4 space-y-3">
               <div className="flex items-center gap-2">
                 <h2 className="font-semibold">Charge Capture Summary</h2>
-                <Badge tone="emerald">{chargeCapture.reduce((s, c) => s + Number(c.count), 0)} units</Badge>
+                <Badge tone="emerald">{fmtPlural(chargeCapture.reduce((s, c) => s + Number(c.count), 0), 'unit')}</Badge>
               </div>
               <table className="w-full text-sm border-collapse">
                 <thead><tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500"><th className="py-2 text-left">Service Category</th><th className="py-2 text-right">Units</th><th className="py-2 text-right">Captured Charges</th><th className="py-2 text-right">Share</th></tr></thead>

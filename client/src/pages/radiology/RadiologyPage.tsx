@@ -19,7 +19,7 @@ export function RadiologyPage() {
   const [reportOrder, setReportOrder] = useState<any | null>(null);
   const [reportText, setReportText] = useState('');
   const [radiologist, setRadiologist] = useState('');
-  const [form, setForm] = useState({ patientId: '', modality: 'XRAY', studyName: '', price: '1500', priority: 'ROUTINE', orderingDoctor: '' });
+  const [form, setForm] = useState({ patientId: '', modality: 'XRAY', studyName: '', price: '650', priority: 'ROUTINE', orderingDoctor: '' });
 
   const { data: orders = [], isLoading } = useQuery<any[]>({ queryKey: ['radiology'], queryFn: () => apiFetch('/radiology') });
   const { data: patients = [] } = useQuery<any[]>({
@@ -65,7 +65,7 @@ export function RadiologyPage() {
       qc.invalidateQueries({ queryKey: ['radiology'] });
       toast.success('Radiology order created');
       setCreateOpen(false);
-      setForm({ patientId: '', modality: 'XRAY', studyName: '', price: '1500', priority: 'ROUTINE', orderingDoctor: '' });
+      setForm({ patientId: '', modality: 'XRAY', studyName: '', price: '650', priority: 'ROUTINE', orderingDoctor: '' });
     },
     onError: (e: Error) => toast.error(e.message),
   });

@@ -5,6 +5,8 @@ import { toast } from 'sonner';
 import {
   AlertTriangle,
   Calendar as CalendarIcon,
+  ChevronLeft,
+  ChevronRight,
   Download,
   Edit2,
   List,
@@ -60,13 +62,23 @@ export function AppointmentsPage() {
   const { t, tn, isBn } = useLanguage();
   const preDoctorId = searchParams.get('doctorId') || '';
 
+  const preNew = searchParams.get('new') === '1';
+
   const [view, setView] = useState<'list' | 'calendar'>('list');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [doctorFilter, setDoctorFilter] = useState(preDoctorId);
   const [dateFilter, setDateFilter] = useState('');
+  const [page, setPage] = useState(1);
+  const pageSize = 15;
 
-  const [open, setOpen] = useState(Boolean(preDoctorId));
+  const [open, setOpen] = useState(Boolean(preDoctorId || preNew));
+  useEffect(() => {
+    if (searchParams.get('new') === '1') {
+      setEditing(null);
+      setOpen(true);
+    }
+  }, [searchParams]);
   const [editing, setEditing] = useState<any | null>(null);
   const [err, setErr] = useState('');
   const [form, setForm] = useState({
@@ -107,6 +119,17 @@ export function AppointmentsPage() {
       return apiFetch(`/appointments${q ? `?${q}` : ''}`);
     },
   });
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, statusFilter, doctorFilter, dateFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const pagedItems = useMemo(
+    () => items.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [items, safePage, pageSize],
+  );
 
   const { data: patients = [] } = useQuery<any[]>({
     queryKey: ['patients-min'],
@@ -285,14 +308,14 @@ export function AppointmentsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Appointments</h1>
           <p className="text-sm text-slate-500">
             Schedule OPD visits, switch calendar/list views, reschedule, export CSV, and manage queue status.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
           <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900">
             <button
               type="button"
@@ -398,7 +421,7 @@ export function AppointmentsPage() {
                 </tr>
               </thead>
               <tbody>
-                {items.map((a: any) => {
+                {pagedItems.map((a: any) => {
                   const visitFee = getDoctorVisitFee(a.doctor, a.visitType);
                   return (
                   <tr
@@ -480,6 +503,36 @@ export function AppointmentsPage() {
                 })}
               </tbody>
             </table>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 mt-1 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500">
+              <span>
+                {t(`Showing ${items.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–${Math.min(safePage * pageSize, items.length)} of ${items.length} appointments`)}
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="px-2.5 py-1 text-xs"
+                  disabled={safePage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  {t('Prev')}
+                </Button>
+                <span className="font-medium text-slate-700 dark:text-slate-200">
+                  {t(`Page ${safePage} of ${totalPages}`)}
+                </span>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="px-2.5 py-1 text-xs"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                >
+                  {t('Next')}
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </div>
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">

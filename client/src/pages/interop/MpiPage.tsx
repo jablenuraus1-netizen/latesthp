@@ -112,7 +112,7 @@ export function MpiPage() {
           <p className={`text-2xl font-bold tabular-nums mt-1 ${(summary.pending ?? 0) > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
             {summary.pending ?? 0}
           </p>
-          <p className="text-xs text-slate-500 mt-0.5">Of {summary.totalCandidates ?? 0} candidate pairs</p>
+          <p className="text-xs text-slate-500 mt-0.5">Of {summary.totalCandidates ?? 0} candidate {summary.totalCandidates === 1 ? 'pair' : 'pairs'}</p>
         </Card>
         <Card className="p-4">
           <p className="text-xs font-medium text-slate-500">High Confidence (≥80%)</p>

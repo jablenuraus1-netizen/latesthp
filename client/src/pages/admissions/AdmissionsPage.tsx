@@ -10,7 +10,7 @@ import {
   Search,
 } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
-import { fmtCurrency, fmtDateOnly, fmtDoctorName, fmtEnum, sortByNameAsc } from '../../lib/utils';
+import { fmtCurrency, fmtDateOnly, fmtDoctorName, fmtEnum, fmtPlural, sortByNameAsc } from '../../lib/utils';
 import { Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
 import { QuickModal, downloadAuthFile } from '../../components/ui/QuickModal';
 import { SearchableSelect } from '../../components/ui/SearchableSelect';
@@ -270,7 +270,7 @@ export function AdmissionsPage() {
                     <td className="px-3 py-2.5 text-xs max-w-[220px]">{a.diagnosis ?? '—'}</td>
                     <td className="px-3 py-2.5 text-xs whitespace-nowrap">{fmtDateOnly(a.admittedAt)}</td>
                     <td className="px-3 py-2.5 text-xs whitespace-nowrap">
-                      <p className="font-semibold text-slate-900 dark:text-white">{a.losDays ?? 1} day(s)</p>
+                      <p className="font-semibold text-slate-900 dark:text-white">{fmtPlural(a.losDays ?? 1, 'day')}</p>
                       <p className="text-emerald-700 font-medium">{fmtCurrency(Number(a.accruedCharges ?? 0))}</p>
                     </td>
                     <td className="px-3 py-2.5">
@@ -431,7 +431,7 @@ export function AdmissionsPage() {
         <QuickModal title={`Discharge — ${dischargeTarget.admissionCode}`} onClose={() => setDischargeTarget(null)}>
           <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); dischargeMut.mutate(); }}>
             <p className="text-xs text-slate-500">
-              Length of stay: <strong>{dischargeTarget.losDays ?? 1} day(s)</strong> · Estimated bed charge:{' '}
+              Length of stay: <strong>{fmtPlural(dischargeTarget.losDays ?? 1, 'day')}</strong> · Estimated bed charge:{' '}
               <strong>{fmtCurrency(Number(dischargeTarget.accruedCharges ?? 0))}</strong> (+5% tax). The bed will be marked <strong>Cleaning</strong>.
             </p>
             <div>

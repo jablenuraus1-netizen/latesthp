@@ -6,7 +6,7 @@ import { apiFetch } from '../../lib/api';
 import { Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
 import { QuickModal } from '../../components/ui/QuickModal';
 import { SearchableSelect } from '../../components/ui/SearchableSelect';
-import { fmtDateOnly, fmtDateTime, fmtEnum, sortByNameAsc } from '../../lib/utils';
+import { fmtDateOnly, fmtDateTime, fmtEnum, fmtPlural, sortByNameAsc } from '../../lib/utils';
 import { BLOOD_GROUPS } from '../../lib/options';
 
 export function BloodBankPage() {
@@ -129,7 +129,7 @@ export function BloodBankPage() {
             <Card key={g} className="p-3 text-center">
               <div className="text-xs font-bold text-rose-600">{g}</div>
               <div className={`text-xl font-bold mt-0.5 ${count === 0 ? 'text-slate-400' : 'text-slate-900 dark:text-slate-100'}`}>{count}</div>
-              <div className="text-[10px] text-slate-500">units</div>
+              <div className="text-[10px] text-slate-500">{count === 1 ? 'unit' : 'units'}</div>
             </Card>
           );
         })}
@@ -138,7 +138,7 @@ export function BloodBankPage() {
       {expiringSoon > 0 && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-950/30 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span><strong>{expiringSoon}</strong> available blood unit(s) expire within 14 days — prioritize FIFO issue.</span>
+          <span><strong>{expiringSoon}</strong> available blood {expiringSoon === 1 ? 'unit expires' : 'units expire'} within 14 days — prioritize FIFO issue.</span>
         </div>
       )}
 

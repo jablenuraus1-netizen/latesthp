@@ -221,7 +221,7 @@ export function GrievancesPage() {
           <p className={`text-2xl font-bold tabular-nums mt-1 ${nps.npsScore >= 30 ? 'text-emerald-600' : nps.npsScore >= 0 ? 'text-amber-600' : 'text-rose-600'}`}>
             {nps.npsScore > 0 ? `+${nps.npsScore}` : nps.npsScore}
           </p>
-          <p className="text-xs text-slate-500 mt-0.5">{nps.totalResponses} responses</p>
+          <p className="text-xs text-slate-500 mt-0.5">{nps.totalResponses} {nps.totalResponses === 1 ? 'response' : 'responses'}</p>
         </Card>
         <Card className="p-4">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Avg Satisfaction</p>
@@ -340,54 +340,54 @@ export function GrievancesPage() {
       ) : tab === 'queue' ? (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 uppercase">
+            <table className="w-full text-xs">
+              <thead className="bg-slate-50 dark:bg-slate-800/50 text-[10px] text-slate-500 uppercase">
                 <tr>
-                  <th className="text-left px-4 py-3 font-medium">Case &amp; Reporter</th>
-                  <th className="text-left px-4 py-3 font-medium">Category &amp; Severity</th>
-                  <th className="text-left px-4 py-3 font-medium">Summary &amp; Resolution</th>
-                  <th className="text-left px-4 py-3 font-medium">Assigned Owner</th>
-                  <th className="text-left px-4 py-3 font-medium">SLA Countdown</th>
-                  <th className="text-left px-4 py-3 font-medium">Status</th>
-                  <th className="text-right px-4 py-3 font-medium">Action</th>
+                  <th className="text-left px-2.5 py-2.5 font-medium">Case &amp; Reporter</th>
+                  <th className="text-left px-2.5 py-2.5 font-medium">Category &amp; Severity</th>
+                  <th className="text-left px-2.5 py-2.5 font-medium">Summary &amp; Resolution</th>
+                  <th className="text-left px-2.5 py-2.5 font-medium">Assigned Owner</th>
+                  <th className="text-left px-2.5 py-2.5 font-medium">SLA Countdown</th>
+                  <th className="text-left px-2.5 py-2.5 font-medium">Status</th>
+                  <th className="text-right px-2.5 py-2.5 font-medium">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filtered.map((g) => (
                   <tr key={g.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="px-4 py-3 align-top whitespace-nowrap">
-                      <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{g.reporterName}</p>
+                    <td className="px-2.5 py-2.5 align-top whitespace-nowrap">
+                      <p className="font-medium text-slate-900 dark:text-slate-100">{g.reporterName}</p>
                       <p className="text-[11px] text-slate-500">{fmtEnum(g.reporterType)} · Via {fmtEnum(g.source)}</p>
                     </td>
-                    <td className="px-4 py-3 align-top whitespace-nowrap space-y-1">
+                    <td className="px-2.5 py-2.5 align-top whitespace-nowrap space-y-1">
                       <div><Badge tone={CATEGORY_TONE[g.category] ?? 'blue'}>{g.category}</Badge></div>
                       <div><Badge tone={SEVERITY_TONE[g.severity] ?? 'neutral'}>{fmtEnum(g.severity)}</Badge></div>
                     </td>
-                    <td className="px-4 py-3 align-top min-w-[240px]">
+                    <td className="px-2.5 py-2.5 align-top min-w-[175px]">
                       <p className="text-slate-900 dark:text-slate-100">{g.summary}</p>
                       {g.resolution && (
-                        <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-1">Resolution: {g.resolution}</p>
+                        <p className="text-[11px] text-emerald-700 dark:text-emerald-400 mt-1">Resolution: {g.resolution}</p>
                       )}
                       {g.escalatedReason && g.status === 'ESCALATED' && (
-                        <p className="text-xs text-rose-600 mt-1">Escalation: {g.escalatedReason}</p>
+                        <p className="text-[11px] text-rose-600 mt-1">Escalation: {g.escalatedReason}</p>
                       )}
                     </td>
-                    <td className="px-4 py-3 align-top whitespace-nowrap text-xs">
+                    <td className="px-2.5 py-2.5 align-top whitespace-nowrap text-[11px]">
                       <p className="font-medium text-slate-800 dark:text-slate-200">{g.assignedOwner}</p>
                       <p className="text-slate-500">{g.department}</p>
                     </td>
-                    <td className="px-4 py-3 align-top whitespace-nowrap text-xs tabular-nums">
+                    <td className="px-2.5 py-2.5 align-top whitespace-nowrap text-[11px] tabular-nums">
                       <span className={`inline-flex items-center gap-1 font-medium ${g.slaBreached ? 'text-rose-600' : g.status === 'RESOLVED' ? 'text-emerald-600' : 'text-slate-700 dark:text-slate-300'}`}>
-                        {g.slaBreached ? <AlertTriangle className="h-3.5 w-3.5" /> : <Clock className="h-3.5 w-3.5" />}
+                        {g.slaBreached ? <AlertTriangle className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
                         {formatSlaText(g)}
                       </span>
-                      <p className="text-[11px] text-slate-500 mt-0.5">{g.slaTargetHours}h target SLA</p>
+                      <p className="text-[10px] text-slate-500 mt-0.5">{g.slaTargetHours}h target SLA</p>
                     </td>
-                    <td className="px-4 py-3 align-top whitespace-nowrap">
+                    <td className="px-2.5 py-2.5 align-top whitespace-nowrap">
                       <Badge tone={STATUS_TONE[g.status] ?? 'blue'}>{fmtEnum(g.status)}</Badge>
                     </td>
-                    <td className="px-4 py-3 align-top whitespace-nowrap text-right">
-                      <Button variant="secondary" onClick={() => openManage(g)} className="text-xs py-1 px-2.5 whitespace-nowrap shrink-0">
+                    <td className="px-2.5 py-2.5 align-top whitespace-nowrap text-right">
+                      <Button variant="secondary" onClick={() => openManage(g)} className="text-[11px] py-1 px-2 whitespace-nowrap shrink-0">
                         Manage
                       </Button>
                     </td>

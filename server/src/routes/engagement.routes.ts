@@ -106,9 +106,10 @@ interface LeadMeta {
 }
 
 engagementRouter.get('/crm', async (_req, res) => {
-  const [rawCampaigns, rawLeads] = await Promise.all([
+  const [rawCampaigns, rawLeads, totalPatientsCount] = await Promise.all([
     prisma.campaign.findMany({ orderBy: { createdAt: 'desc' } }),
     prisma.lead.findMany({ orderBy: { createdAt: 'desc' } }),
+    prisma.patient.count({ where: { deletedAt: null } }),
   ]);
 
   const [campMetaMap, leadMetaMap] = await Promise.all([
@@ -173,7 +174,8 @@ engagementRouter.get('/crm', async (_req, res) => {
     campaigns,
     leads,
     chartData: campaigns.slice(0, 6).map((c) => ({
-      name: c.name.length > 18 ? `${c.name.slice(0, 18)}…` : c.name,
+      name: c.name,
+      shortName: c.name.length > 26 ? `${c.name.slice(0, 24)}…` : c.name,
       delivery: c.deliveryRate,
       open: c.openRate,
       conversion: c.conversionRate,
@@ -182,6 +184,7 @@ engagementRouter.get('/crm', async (_req, res) => {
       totalCampaigns: campaigns.length,
       activeCampaigns: campaigns.filter((c) => c.status === 'Active').length,
       totalReach: campaigns.reduce((s, c) => s + c.segmentSize, 0),
+      totalPatientsCount,
       totalConversions: campaigns.reduce((s, c) => s + c.conversions, 0),
       avgDeliveryRate: avgDelivery,
       avgOpenRate: avgOpen,

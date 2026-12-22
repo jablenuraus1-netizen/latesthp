@@ -280,12 +280,12 @@ export function PrescriptionsPage() {
       <Card className="p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative w-72 max-w-full">
+            <div className="relative w-80 sm:w-96 max-w-full">
               <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search patient, doctor, or medication..."
+                placeholder="Search patient, doctor, medication..."
                 className="pl-9"
               />
             </div>

@@ -150,7 +150,7 @@ export function SuppliersPage() {
         <Card className="p-4 flex items-center gap-3"><Building2 className="h-5 w-5 text-emerald-600 shrink-0" /><div><p className="text-xs text-slate-500">Suppliers</p>{loadingSups ? <Skeleton className="h-6 w-12 mt-1" /> : <p className="text-xl font-bold">{kpis.suppliers}</p>}</div></Card>
         <Card className="p-4 flex items-center gap-3"><FileText className="h-5 w-5 text-amber-600 shrink-0" /><div><p className="text-xs text-slate-500">Draft POs</p>{loadingPos ? <Skeleton className="h-6 w-12 mt-1" /> : <p className="text-xl font-bold text-amber-600">{kpis.draft}</p>}</div></Card>
         <Card className="p-4 flex items-center gap-3"><Clock className="h-5 w-5 text-blue-600 shrink-0" /><div><p className="text-xs text-slate-500">Approved (Pending Delivery)</p>{loadingPos ? <Skeleton className="h-6 w-12 mt-1" /> : <p className="text-xl font-bold text-blue-600">{kpis.approved}</p>}</div></Card>
-        <Card className="p-4 flex items-center gap-3"><CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" /><div><p className="text-xs text-slate-500">Received ({loadingPos ? '…' : kpis.received})</p>{loadingPos ? <Skeleton className="h-6 w-20 mt-1" /> : <p className="text-xl font-bold">{fmtCurrency(kpis.receivedSpend)}</p>}</div></Card>
+        <Card className="p-4 flex items-center gap-3"><CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" /><div>{loadingPos ? <Skeleton className="h-3 w-20" /> : <p className="text-xs text-slate-500">Received ({kpis.received})</p>}{loadingPos ? <Skeleton className="h-6 w-20 mt-1" /> : <p className="text-xl font-bold">{fmtCurrency(kpis.receivedSpend)}</p>}</div></Card>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">

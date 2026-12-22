@@ -2,7 +2,7 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../../lib/api';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { Badge, Card } from '../../components/ui/Primitives';
+import { Badge, Card, Skeleton } from '../../components/ui/Primitives';
 import { fmtCurrency, fmtDateOnly, fmtDoctorName, fmtEnum, fmtNumber } from '../../lib/utils';
 
 export function PortalPage() {
@@ -12,7 +12,26 @@ export function PortalPage() {
     queryFn: () => apiFetch('/system/portal'),
   });
 
-  if (isLoading) return <Card className="p-6 text-sm text-slate-500">{t('Loading patient portal...')}</Card>;
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <Card className="p-5 space-y-2.5">
+          <Skeleton className="h-3 w-36" />
+          <Skeleton className="h-7 w-56" />
+          <Skeleton className="h-4 w-80 max-w-full" />
+        </Card>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {[0, 1, 2, 3].map((i) => (
+            <Card key={i} className="p-4 space-y-3">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-12 w-full" />
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
+  }
   if (!patient) return <Card className="p-6 text-sm text-slate-400">{t('No patient record found for portal preview.')}</Card>;
 
   return (

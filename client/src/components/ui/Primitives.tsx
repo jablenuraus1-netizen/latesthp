@@ -1,24 +1,23 @@
 import React from 'react';
 import { cn, humanizeBadgeText } from '../../lib/utils';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { translateText } from '../../i18n/bn';
-import { getCurrentLang } from '../../i18n/langState';
 
 export const Button = React.forwardRef<
   HTMLButtonElement,
   React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost' | 'danger' }
 >(({ className, variant = 'primary', ...props }, ref) => {
   const styles = {
-    primary: 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm',
-    secondary: 'border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800',
-    ghost: 'hover:bg-slate-100 dark:hover:bg-slate-800',
-    danger: 'bg-rose-600 text-white hover:bg-rose-700',
+    primary: 'bg-[#7FD1C3] text-[#232A3F] hover:bg-[#6BC4B5] font-semibold shadow-sm',
+    secondary:
+      'border border-[#232A3F]/15 dark:border-[#EEF0F6]/15 bg-[#FFFFFF] dark:bg-[#1D2334] text-[#232A3F] dark:text-[#EEF0F6] hover:bg-[#F6F3EC] dark:hover:bg-[#252D42]',
+    ghost: 'text-[#232A3F] dark:text-[#EEF0F6] hover:bg-[#232A3F]/8 dark:hover:bg-[#EEF0F6]/10',
+    danger: 'bg-rose-600 text-white hover:bg-rose-700 font-semibold shadow-sm',
   };
   return (
     <button
       ref={ref}
       className={cn(
-        'inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-lg px-3.5 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50',
+        'inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7FD1C3] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F6F3EC] dark:focus-visible:ring-offset-[#141824] disabled:opacity-50 disabled:pointer-events-none',
         styles[variant],
         className,
       )}
@@ -31,7 +30,10 @@ Button.displayName = 'Button';
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm', className)}
+      className={cn(
+        'rounded-[20px] border border-[#232A3F]/10 dark:border-[#EEF0F6]/10 bg-[#FFFFFF] dark:bg-[#1D2334] text-[#232A3F] dark:text-[#EEF0F6]',
+        className,
+      )}
       {...props}
     />
   );
@@ -42,7 +44,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
     <input
       ref={ref}
       className={cn(
-        'w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500',
+        'w-full rounded-xl border border-[#232A3F]/15 dark:border-[#EEF0F6]/15 bg-[#FFFFFF] dark:bg-[#141824] text-[#232A3F] dark:text-[#EEF0F6] placeholder:text-[#232A3F]/45 dark:placeholder:text-[#EEF0F6]/40 px-3.5 py-2 text-sm outline-none transition focus:border-[#7FD1C3] focus:ring-2 focus:ring-[#7FD1C3]/40',
         className,
       )}
       {...props}
@@ -56,7 +58,7 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
     <select
       ref={ref}
       className={cn(
-        'w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500',
+        'w-full rounded-xl border border-[#232A3F]/15 dark:border-[#EEF0F6]/15 bg-[#FFFFFF] dark:bg-[#141824] text-[#232A3F] dark:text-[#EEF0F6] px-3.5 py-2 text-sm outline-none transition focus:border-[#7FD1C3] focus:ring-2 focus:ring-[#7FD1C3]/40',
         className,
       )}
       {...props}
@@ -76,14 +78,14 @@ export function Badge({
 }) {
   const { tn } = useLanguage();
   const map = {
-    emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
-    teal: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800',
-    amber: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
-    orange: 'bg-orange-50 text-orange-700 border-orange-300 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800',
-    indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800',
-    rose: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
-    blue: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800',
-    neutral: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+    emerald: 'bg-[#CDEFE8] text-[#232A3F] border-[#7FD1C3]/60 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+    teal: 'bg-[#7FD1C3]/25 text-[#232A3F] border-[#7FD1C3]/60 dark:bg-[#7FD1C3]/20 dark:text-[#7FD1C3] dark:border-[#7FD1C3]/40',
+    amber: 'bg-[#FBEBB5] text-[#232A3F] border-amber-300/70 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
+    orange: 'bg-orange-100 text-[#232A3F] border-orange-300 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800',
+    indigo: 'bg-[#CFE5F8] text-[#232A3F] border-sky-300/70 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800',
+    rose: 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
+    blue: 'bg-[#CFE5F8] text-[#232A3F] border-sky-300/70 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800',
+    neutral: 'bg-[#F6F3EC] text-[#232A3F] border-[#232A3F]/15 dark:bg-[#141824] dark:text-[#EEF0F6] dark:border-[#EEF0F6]/15',
   };
   const content =
     typeof children === 'string'
@@ -92,14 +94,14 @@ export function Badge({
         ? tn(children)
         : children;
   return (
-    <span className={cn('inline-flex items-center whitespace-nowrap shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium', map[tone], className)}>
+    <span className={cn('inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium', map[tone], className)}>
       {content}
     </span>
   );
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800', className)} />;
+  return <div className={cn('animate-pulse rounded-xl bg-[#232A3F]/10 dark:bg-[#EEF0F6]/10', className)} />;
 }
 
 export class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
@@ -107,11 +109,10 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   static getDerivedStateFromError() { return { hasError: true }; }
   render() {
     if (this.state.hasError) {
-      const lang = getCurrentLang();
       return (
         <div className="p-8 text-center">
-          <p className="text-base font-semibold text-rose-600">{translateText('Something went wrong loading this page.', lang)}</p>
-          <Button className="mt-4" onClick={() => window.location.reload()}>{translateText('Reload Page', lang)}</Button>
+          <p className="text-base font-semibold text-rose-600">Something went wrong loading this page.</p>
+          <Button className="mt-4" onClick={() => window.location.reload()}>Reload Page</Button>
         </div>
       );
     }

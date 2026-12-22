@@ -359,7 +359,7 @@ export function BillingPage() {
         </div>
 
         <div className="flex items-center justify-between pt-2 text-xs text-slate-500">
-          <span>{t(`Showing ${paged.length} of ${filtered.length} invoice(s)`)}</span>
+          <span>{t(`Showing ${paged.length} of ${filtered.length} ${filtered.length === 1 ? 'invoice' : 'invoices'}`)}</span>
           <div className="flex items-center gap-2">
             <Button variant="secondary" className="py-1 px-2.5 text-xs" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)}>{t('Prev')}</Button>
             <span>{t(`Page ${safePage} of ${totalPages}`)}</span>

@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { apiFetch } from '../../lib/api';
 import { Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
 import { QuickModal } from '../../components/ui/QuickModal';
-import { downloadCsvFile, fmtCurrency, fmtDateOnly, fmtEnum } from '../../lib/utils';
+import { downloadCsvFile, fmtCurrency, fmtDateOnly, fmtEnum, fmtPlural } from '../../lib/utils';
 
 export function ArApPage() {
   const qc = useQueryClient();
@@ -89,8 +89,8 @@ export function ArApPage() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-4 flex items-center gap-3"><ArrowDownLeft className="h-5 w-5 text-emerald-600 shrink-0" /><div><p className="text-xs text-slate-500">Open Receivables (AR)</p><p className="text-xl font-bold text-emerald-600">{fmtCurrency(totalAr)}</p><p className="text-[11px] text-slate-400">{receivables.length} invoice(s)</p></div></Card>
-        <Card className="p-4 flex items-center gap-3"><ArrowUpRight className="h-5 w-5 text-rose-600 shrink-0" /><div><p className="text-xs text-slate-500">Open Payables (AP)</p><p className="text-xl font-bold text-rose-600">{fmtCurrency(totalAp)}</p><p className="text-[11px] text-slate-400">{payables.length} approved/received PO(s)</p></div></Card>
+        <Card className="p-4 flex items-center gap-3"><ArrowDownLeft className="h-5 w-5 text-emerald-600 shrink-0" /><div><p className="text-xs text-slate-500">Open Receivables (AR)</p><p className="text-xl font-bold text-emerald-600">{fmtCurrency(totalAr)}</p><p className="text-[11px] text-slate-400">{fmtPlural(receivables.length, 'invoice')}</p></div></Card>
+        <Card className="p-4 flex items-center gap-3"><ArrowUpRight className="h-5 w-5 text-rose-600 shrink-0" /><div><p className="text-xs text-slate-500">Open Payables (AP)</p><p className="text-xl font-bold text-rose-600">{fmtCurrency(totalAp)}</p><p className="text-[11px] text-slate-400">{fmtPlural(payables.length, 'approved/received PO', 'approved/received POs')}</p></div></Card>
         <Card className="p-4 flex items-center gap-3"><CreditCard className="h-5 w-5 text-blue-600 shrink-0" /><div><p className="text-xs text-slate-500">Net Working Position</p><p className={`text-xl font-bold ${totalAr - totalAp >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{fmtCurrency(totalAr - totalAp)}</p></div></Card>
         <Card className="p-4 flex items-center gap-3"><AlertCircle className="h-5 w-5 text-amber-600 shrink-0" /><div><p className="text-xs text-slate-500">AR Over 30 Days</p><p className="text-xl font-bold text-amber-600">{overdueAr}</p></div></Card>
       </div>

@@ -145,7 +145,7 @@ export function AiPlatformPage() {
         </Card>
         <Card className="p-4">
           <p className="text-xs font-medium text-slate-500">Mean ROC-AUC</p>
-          <p className="text-2xl font-bold tabular-nums text-indigo-600 mt-1">{summary.avgAuc ?? 0}</p>
+          <p className="text-2xl font-bold tabular-nums text-indigo-600 mt-1">{Number(summary.avgAuc ?? 0).toFixed(2)}</p>
           <p className="text-xs text-slate-500 mt-0.5">Discrimination score</p>
         </Card>
         <Card className="p-4">

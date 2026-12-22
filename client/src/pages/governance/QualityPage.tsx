@@ -241,7 +241,9 @@ export function QualityPage() {
         <Card className="p-4">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Accreditation Readiness</p>
           <p className="text-2xl font-bold tabular-nums text-emerald-600 mt-1">{summary.overallReadiness ?? 0}%</p>
-          <p className="text-xs text-slate-500 mt-0.5">{checklist.filter((i) => i.status === 'MET').length} of {checklist.length} standards met</p>
+          <p className="text-xs text-slate-500 mt-0.5">
+            {summary.checklistMet ?? checklist.filter((i) => i.status === 'MET').length} met, {summary.checklistInProgress ?? checklist.filter((i) => i.status === 'IN_PROGRESS').length} in progress of {summary.checklistTotal ?? checklist.length} (weighted)
+          </p>
         </Card>
         <Card className="p-4">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Avg Audit Score</p>
@@ -265,7 +267,7 @@ export function QualityPage() {
         <Card className="p-4 col-span-2 lg:col-span-1">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Upcoming Mock Audits</p>
           <p className="text-2xl font-bold tabular-nums text-indigo-600 mt-1">{summary.upcomingMockAudits ?? 0}</p>
-          <p className="text-xs text-slate-500 mt-0.5">{summary.openIncidents ?? 0} open safety incidents</p>
+          <p className="text-xs text-slate-500 mt-0.5">{summary.totalIncidents ?? incidents.length} total · {summary.openIncidents ?? 0} open {summary.openIncidents === 1 ? 'incident' : 'incidents'}</p>
         </Card>
       </div>
 
@@ -290,7 +292,7 @@ export function QualityPage() {
               <span aria-hidden="true">·</span>
               <span>{std.inProgress} In Progress</span>
               <span aria-hidden="true">·</span>
-              <span className={std.gaps > 0 ? 'text-rose-600 font-medium' : ''}>{std.gaps} Gaps</span>
+              <span className={std.gaps > 0 ? 'text-rose-600 font-medium' : ''}>{std.gaps} {std.gaps === 1 ? 'Gap' : 'Gaps'}</span>
             </div>
           </Card>
         ))}
@@ -469,10 +471,10 @@ export function QualityPage() {
                         <div className="text-slate-400">{ind.department}</div>
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                        {ind.direction === 'LOWER_BETTER' ? '≤ ' : '≥ '}{ind.target} {ind.unit}
+                        {ind.direction === 'LOWER_BETTER' ? '≤ ' : '≥ '}{ind.target}{ind.unit === '%' ? '%' : ` ${ind.unit}`}
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
-                        {ind.actual} {ind.unit}
+                        {ind.actual}{ind.unit === '%' ? '%' : ` ${ind.unit}`}
                       </td>
                       <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
                         <span className="inline-flex items-center gap-1">

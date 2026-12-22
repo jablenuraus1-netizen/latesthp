@@ -159,21 +159,29 @@ interopRouter.get('/interop', async (_req, res) => {
   const allMessages = [...hl7Messages, ...fhirResources].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   );
+  const actualCountByEndpoint = new Map<string, number>();
+  for (const m of allMessages) {
+    actualCountByEndpoint.set(m.endpointName, (actualCountByEndpoint.get(m.endpointName) ?? 0) + 1);
+  }
+  const endpointsSynced = endpoints.map((e) => ({
+    ...e,
+    messagesToday: actualCountByEndpoint.get(e.name) ?? 0,
+  }));
   const delivered = allMessages.filter((m) => m.status === 'DELIVERED').length;
   const retrying = allMessages.filter((m) => m.status === 'RETRYING').length;
   const failed = allMessages.filter((m) => m.status === 'FAILED').length;
   const queued = allMessages.filter((m) => m.status === 'QUEUED').length;
-  const totalThroughput = endpoints.reduce((s, e) => s + e.messagesToday, 0);
+  const totalThroughput = allMessages.length;
   const errorRate = allMessages.length > 0 ? Math.round(((failed + retrying) / allMessages.length) * 1000) / 10 : 0;
 
   return ok(res, {
-    endpoints,
+    endpoints: endpointsSynced,
     hl7Messages,
     fhirResources,
     messages: allMessages,
     summary: {
-      activeEndpoints: endpoints.filter((e) => e.isActive).length,
-      totalEndpoints: endpoints.length,
+      activeEndpoints: endpointsSynced.filter((e) => e.isActive).length,
+      totalEndpoints: endpointsSynced.length,
       throughputToday: totalThroughput,
       errorRatePct: errorRate,
       delivered,
@@ -503,7 +511,7 @@ interopRouter.post('/mpi/:id/dismiss', async (req: AuthRequest, res) => {
 });
 
 // ── 3. DOCUMENT MANAGEMENT SYSTEM (DMS) ──────────────────────────────────────
-type DmsCategory = 'Discharge Summaries' | 'Lab PDFs' | 'Consent Scans' | 'Insurance Policies' | 'SOPs' | 'Immunization Records';
+type DmsCategory = 'Discharge Summaries' | 'Lab PDFs' | 'Clinical Reports' | 'Consent Scans' | 'Insurance Policies' | 'SOPs' | 'Immunization Records';
 type AccessLevel = 'RESTRICTED_PHI' | 'CLINICAL_TEAM' | 'ADMIN_ONLY' | 'PUBLIC_STAFF';
 
 interface DocMeta {
@@ -524,6 +532,7 @@ function mapDmsCategory(raw: string, title: string): DmsCategory {
   if (s.includes('consent')) return 'Consent Scans';
   if (s.includes('insur') || s.includes('tpa') || s.includes('policy') || s.includes('pre-auth')) return 'Insurance Policies';
   if (s.includes('sop') || s.includes('protocol') || s.includes('guideline') || s.includes('manual')) return 'SOPs';
+  if (s.includes('clinical_report') || s.includes('ecg') || s.includes('echo') || s.includes('radiology') || s.includes('imaging')) return 'Clinical Reports';
   return 'Immunization Records';
 }
 
@@ -605,7 +614,7 @@ interopRouter.get('/dms', async (_req, res) => {
       expiringSoon: documents.filter((d) => d.retentionTag === 'EXPIRING_SOON').length,
       restrictedPhi: documents.filter((d) => d.accessLevel === 'RESTRICTED_PHI').length,
       sopCount: documents.filter((d) => d.category === 'SOPs').length,
-      clinicalCount: documents.filter((d) => ['Discharge Summaries', 'Lab PDFs', 'Consent Scans'].includes(d.category)).length,
+      clinicalCount: documents.filter((d) => ['Discharge Summaries', 'Lab PDFs', 'Clinical Reports', 'Consent Scans'].includes(d.category)).length,
     },
   });
 });

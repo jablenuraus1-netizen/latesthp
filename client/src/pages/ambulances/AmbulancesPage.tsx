@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
-import { fmtCurrency, fmtDateOnly, fmtDateTime, fmtEnum, sortByNameAsc } from '../../lib/utils';
+import { fmtCurrency, fmtDateOnly, fmtDateTime, fmtEnum, fmtPlural, sortByNameAsc } from '../../lib/utils';
 import { Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
 import { QuickModal } from '../../components/ui/QuickModal';
 import { Avatar } from '../../components/ui/Avatar';
@@ -247,7 +247,7 @@ export function AmbulancesPage() {
                     </td>
                     <td className="px-3 py-3 text-xs whitespace-nowrap">
                       <p>{fmtDateOnly(a.lastService)}</p>
-                      <p className="text-[11px] text-slate-400">{(a.maintenanceLog ?? []).length} log(s)</p>
+                      <p className="text-[11px] text-slate-400">{fmtPlural((a.maintenanceLog ?? []).length, 'log')}</p>
                     </td>
                     <td className="px-3 py-3 space-y-1.5">
                       <Badge tone={a.status === 'AVAILABLE' ? 'emerald' : a.status === 'DISPATCHED' ? 'amber' : 'rose'}>

@@ -181,7 +181,7 @@ export function OperationsOverviewPage() {
             <Siren className="h-4 w-4" /> {t('Emergency Board')}
           </Button>
           <Button variant="secondary" onClick={() => navigate('/surgery')}>
-            <Scissors className="h-4 w-4" /> {t('Surgery / OT')}
+            <Scissors className="h-4 w-4" /> {t('Operation Theater (OT)')}
           </Button>
         </div>
       </div>
@@ -267,7 +267,11 @@ export function OperationsOverviewPage() {
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-slate-900 dark:text-white">{w.name}</p>
                     <p className="text-[11px] text-slate-500">
-                      {fmtEnum(w.wardType)} · {t('Floor')} {w.floor}
+                      {fmtEnum(w.wardType)} · {(() => {
+                        const cleaned = String(w.floor ?? '').replace(/^floor\s+/i, '').trim();
+                        if (!cleaned) return `${t('Floor')} —`;
+                        return /floor/i.test(cleaned) ? cleaned : `${cleaned} ${t('Floor')}`;
+                      })()}
                     </p>
                   </div>
                   <Badge tone={w.occupancyPct >= 85 ? 'rose' : w.occupancyPct >= 60 ? 'amber' : 'emerald'}>
@@ -448,7 +452,7 @@ export function OperationsOverviewPage() {
                       {lab.patient.firstName} {lab.patient.lastName}
                     </p>
                     <p className="text-[11px] text-slate-500 tabular-nums">
-                      {tn(lab.items.length)} {t('tests')} · {fmtDateTime(lab.orderedAt)}
+                      {tn(lab.items.length)} {t(lab.items.length === 1 ? 'test' : 'tests')} · {fmtDateTime(lab.orderedAt)}
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">

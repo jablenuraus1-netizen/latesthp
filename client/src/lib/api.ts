@@ -61,7 +61,6 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
         }
       }
     }
-    useAuthStore.getState().logout();
   }
 
   const json = await parseApiEnvelope<T>(res);

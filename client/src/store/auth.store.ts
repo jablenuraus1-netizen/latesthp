@@ -21,14 +21,28 @@ interface AuthState {
   logout: () => void;
 }
 
-function readStoredUser(): AuthUser | null {
+export const DEFAULT_SUPER_USER: AuthUser = {
+  id: 'default-super-admin',
+  email: 'super_admin@hospital.com',
+  firstName: 'Super',
+  lastName: 'User',
+  roles: ['SUPER_ADMIN'],
+  employeeId: null,
+};
+
+function readStoredUser(): AuthUser {
   try {
     const raw = localStorage.getItem('hms_user');
-    return raw ? (JSON.parse(raw) as AuthUser) : null;
+    if (raw) {
+      const parsed = JSON.parse(raw) as AuthUser;
+      if (parsed && Array.isArray(parsed.roles) && parsed.roles.length > 0) {
+        return parsed;
+      }
+    }
   } catch {
     localStorage.removeItem('hms_user');
-    return null;
   }
+  return DEFAULT_SUPER_USER;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -49,6 +63,6 @@ export const useAuthStore = create<AuthState>((set) => ({
     localStorage.removeItem('hms_user');
     localStorage.removeItem('hms_access_token');
     localStorage.removeItem('hms_refresh_token');
-    set({ user: null, accessToken: null, refreshToken: null });
+    set({ user: DEFAULT_SUPER_USER, accessToken: null, refreshToken: null });
   },
 }));

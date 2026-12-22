@@ -235,7 +235,7 @@ techPlatformRouter.get('/ai-platform', async (_req, res) => {
       predictions24h: 412,
       lastCalibrated: '2026-12-14',
       cohortSize: 12950,
-      liveSignal: `${erHigh} high-acuity case(s) active`,
+      liveSignal: `${erHigh} high-acuity ${erHigh === 1 ? 'case' : 'cases'} active`,
     },
     {
       id: 'mdl-noshow',

@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '../../lib/api';
-import { Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
+import { Badge, Button, Card, Input, Select, Skeleton } from '../../components/ui/Primitives';
 import { QuickModal } from '../../components/ui/QuickModal';
 import { fmtDateTime } from '../../lib/utils';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -154,33 +154,58 @@ export function NotificationsPage() {
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <Card className="p-4">
           <p className="text-xs font-medium text-slate-500">{t('Unread Alerts')}</p>
-          <p className={`text-2xl font-bold tabular-nums mt-1 ${(summary.unread ?? 0) > 0 ? 'text-indigo-600' : 'text-emerald-600'}`}>
-            {tn(summary.unread ?? 0)}
-          </p>
-          <p className="text-xs text-slate-500 mt-0.5 tabular-nums">{t(`${summary.total ?? 0} total logged`)}</p>
+          {isLoading ? (
+            <>
+              <Skeleton className="h-8 w-12 mt-1" />
+              <Skeleton className="h-3 w-20 mt-1.5" />
+            </>
+          ) : (
+            <>
+              <p className={`text-2xl font-bold tabular-nums mt-1 ${(summary.unread ?? 0) > 0 ? 'text-indigo-600' : 'text-emerald-600'}`}>
+                {tn(summary.unread ?? 0)}
+              </p>
+              <p className="text-xs text-slate-500 mt-0.5 tabular-nums">{t(`${summary.total ?? 0} total logged`)}</p>
+            </>
+          )}
         </Card>
         <Card className="p-4">
           <p className="text-xs font-medium text-slate-500">{t('Critical Clinical')}</p>
-          <p className={`text-2xl font-bold tabular-nums mt-1 ${(summary.criticalUnread ?? 0) > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
-            {tn(summary.criticalUnread ?? 0)}
-          </p>
+          {isLoading ? (
+            <Skeleton className="h-8 w-12 mt-1" />
+          ) : (
+            <p className={`text-2xl font-bold tabular-nums mt-1 ${(summary.criticalUnread ?? 0) > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+              {tn(summary.criticalUnread ?? 0)}
+            </p>
+          )}
           <p className="text-xs text-slate-500 mt-0.5">{t('Unread urgent items')}</p>
         </Card>
         <Card className="p-4">
           <p className="text-xs font-medium text-slate-500">{t('Pending Approvals')}</p>
-          <p className={`text-2xl font-bold tabular-nums mt-1 ${(summary.approvalsPending ?? 0) > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
-            {tn(summary.approvalsPending ?? 0)}
-          </p>
+          {isLoading ? (
+            <Skeleton className="h-8 w-12 mt-1" />
+          ) : (
+            <p className={`text-2xl font-bold tabular-nums mt-1 ${(summary.approvalsPending ?? 0) > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
+              {tn(summary.approvalsPending ?? 0)}
+            </p>
+          )}
           <p className="text-xs text-slate-500 mt-0.5">{t('Awaiting action')}</p>
         </Card>
         <Card className="p-4">
           <p className="text-xs font-medium text-slate-500">{t('Routing Channels')}</p>
-          <p className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100 mt-1">{tn(routingRules.length || 3)}</p>
+          {isLoading ? (
+            <Skeleton className="h-8 w-12 mt-1" />
+          ) : (
+            <p className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100 mt-1">{tn(routingRules.length || 3)}</p>
+          )}
           <p className="text-xs text-slate-500 mt-0.5">{t('In-App, Email & SMS')}</p>
         </Card>
         <Card className="p-4 col-span-2 lg:col-span-1">
           <p className="text-xs font-medium text-slate-500">{t('Announcements')}</p>
-          <p className="text-2xl font-bold tabular-nums text-emerald-600 mt-1">{tn(summary.announcementsCount ?? 0)}</p>
+          {isLoading ? (
+            <Skeleton className="h-8 w-12 mt-1" />
+          ) : (
+            <p className="text-2xl font-bold tabular-nums text-emerald-600 mt-1">{tn(summary.announcementsCount ?? 0)}</p>
+          )}
           <p className="text-xs text-slate-500 mt-0.5">{t('Active notices')}</p>
         </Card>
       </div>

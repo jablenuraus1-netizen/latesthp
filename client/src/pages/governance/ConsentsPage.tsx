@@ -246,74 +246,76 @@ export function ConsentsPage() {
       ) : tab === 'register' ? (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 uppercase">
+            <table className="w-full text-xs">
+              <thead className="bg-slate-50 dark:bg-slate-800/50 text-[10px] text-slate-500 uppercase">
                 <tr>
-                  <th className="text-left px-4 py-3 font-medium">Patient &amp; Ref</th>
-                  <th className="text-left px-4 py-3 font-medium">Template &amp; Title</th>
-                  <th className="text-left px-4 py-3 font-medium">Encounter / Procedure</th>
-                  <th className="text-left px-4 py-3 font-medium">Witness &amp; Clinician</th>
-                  <th className="text-left px-4 py-3 font-medium">Dates</th>
-                  <th className="text-left px-4 py-3 font-medium">Status</th>
-                  <th className="text-right px-4 py-3 font-medium">Actions</th>
+                  <th className="text-left px-2.5 py-2.5 font-medium">Patient &amp; Ref</th>
+                  <th className="text-left px-2.5 py-2.5 font-medium">Template &amp; Title</th>
+                  <th className="text-left px-2.5 py-2.5 font-medium">Encounter / Procedure</th>
+                  <th className="text-left px-2.5 py-2.5 font-medium">Witness &amp; Clinician</th>
+                  <th className="text-left px-2.5 py-2.5 font-medium">Dates</th>
+                  <th className="text-left px-2.5 py-2.5 font-medium">Status</th>
+                  <th className="text-right px-2.5 py-2.5 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filtered.map((c) => (
                   <tr key={c.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="px-4 py-3 align-top whitespace-nowrap">
+                    <td className="px-2.5 py-2.5 align-top max-w-[130px]">
                       <p className="font-medium text-slate-900 dark:text-slate-100">{c.patientName}</p>
-                      <p className="text-xs text-slate-500">{c.department || (TEMPLATE_LABELS[c.templateType] ?? fmtEnum(c.templateType))}</p>
+                      <p className="text-[11px] text-slate-500">{c.department || (TEMPLATE_LABELS[c.templateType] ?? fmtEnum(c.templateType))}</p>
                     </td>
-                    <td className="px-4 py-3 align-top min-w-[210px]">
+                    <td className="px-2.5 py-2.5 align-top max-w-[165px]">
                       <p className="font-medium text-slate-900 dark:text-slate-100">{c.title}</p>
-                      <p className="text-xs text-slate-500 mt-0.5">
+                      <p className="text-[11px] text-slate-500 mt-0.5">
                         {TEMPLATE_LABELS[c.templateType] ?? fmtEnum(c.templateType)} · {c.version} · {c.language}
                       </p>
                     </td>
-                    <td className="px-4 py-3 align-top min-w-[190px] text-xs">
-                      <p className="font-medium text-slate-800 dark:text-slate-200">{c.procedureName}</p>
-                      <p className="text-slate-500 mt-0.5">{c.encounterRef}</p>
+                    <td className="px-2.5 py-2.5 align-top max-w-[155px]">
+                      {c.procedureName && c.procedureName !== c.title && (
+                        <p className="font-medium text-slate-800 dark:text-slate-200">{c.procedureName}</p>
+                      )}
+                      <p className="text-[11px] text-slate-500 mt-0.5">{c.encounterRef}</p>
                     </td>
-                    <td className="px-4 py-3 align-top whitespace-nowrap text-xs">
-                      <div className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
+                    <td className="px-2.5 py-2.5 align-top max-w-[150px]">
+                      <div className="flex items-center gap-1 text-slate-800 dark:text-slate-200">
                         {c.verifiedByClinician
-                          ? <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                          : <Clock className="h-3.5 w-3.5 text-amber-500 shrink-0" />}
-                        <span>{c.clinicianName}</span>
+                          ? <ShieldCheck className="h-3 w-3 text-emerald-600 shrink-0" />
+                          : <Clock className="h-3 w-3 text-amber-500 shrink-0" />}
+                        <span className="truncate">{c.clinicianName}</span>
                       </div>
-                      <p className="text-slate-500 mt-0.5">
-                        Witness: {c.witnessName || 'Not yet recorded'}
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Witness: {c.witnessName || (c.status === 'SIGNED' ? 'Pending verification' : 'Not yet recorded')}
                       </p>
                     </td>
-                    <td className="px-4 py-3 align-top whitespace-nowrap text-xs tabular-nums">
+                    <td className="px-2.5 py-2.5 align-top whitespace-nowrap text-[11px] tabular-nums">
                       <p className="text-slate-700 dark:text-slate-300">{c.status === 'PENDING' ? 'Issued' : 'Signed'}: {fmtDateOnly(c.signedAt)}</p>
-                      <p className="text-slate-500 mt-0.5">Expires: {fmtDateOnly(c.expiresAt)}</p>
+                      <p className="text-slate-500 mt-0.5">Exp: {fmtDateOnly(c.expiresAt)}</p>
                     </td>
-                    <td className="px-4 py-3 align-top whitespace-nowrap">
+                    <td className="px-2.5 py-2.5 align-top whitespace-nowrap">
                       <Badge tone={STATUS_TONE[c.status] ?? 'neutral'}>{fmtEnum(c.status)}</Badge>
                     </td>
-                    <td className="px-4 py-3 align-top whitespace-nowrap text-right">
-                      <div className="inline-flex items-center gap-1.5">
+                    <td className="px-2.5 py-2.5 align-top whitespace-nowrap text-right">
+                      <div className="inline-flex items-center gap-1">
                         {c.documentUrl && (
                           <Button
                             variant="secondary"
                             onClick={() => setScanPreview({ title: `${c.consentRef} — ${c.title}`, url: c.documentUrl })}
-                            className="text-xs py-1 px-2 whitespace-nowrap shrink-0"
+                            className="text-[11px] py-1 px-1.5 whitespace-nowrap shrink-0"
                             title="Preview signed consent scan"
                           >
                             Scan
                           </Button>
                         )}
-                        <Button variant="secondary" onClick={() => setDetail(c)} className="text-xs py-1 px-2.5 whitespace-nowrap shrink-0">
-                          <Eye className="h-3.5 w-3.5" /> View
+                        <Button variant="secondary" onClick={() => setDetail(c)} className="text-[11px] py-1 px-2 whitespace-nowrap shrink-0">
+                          <Eye className="h-3 w-3" /> View
                         </Button>
                         {c.status === 'PENDING' && (
                           <Button
                             onClick={() => updateMut.mutate({ id: c.id, payload: { status: 'SIGNED', verifiedByClinician: true } })}
-                            className="text-xs py-1 px-2.5 whitespace-nowrap shrink-0"
+                            className="text-[11px] py-1 px-2 whitespace-nowrap shrink-0"
                           >
-                            <FileSignature className="h-3.5 w-3.5" /> Sign
+                            <FileSignature className="h-3 w-3" /> Sign
                           </Button>
                         )}
                       </div>

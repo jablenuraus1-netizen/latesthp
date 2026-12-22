@@ -1,10 +1,10 @@
 import React from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuthStore } from './store/auth.store';
+import { useEffect } from 'react';
+import { apiFetch } from './lib/api';
 import { AppLayout } from './components/layout/AppLayout';
 import { ErrorBoundary } from './components/ui/Primitives';
-import { LoginPage } from './pages/auth/LoginPage';
-import { RegisterPage } from './pages/auth/RegisterPage';
 import { ProfilePage } from './pages/auth/ProfilePage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { OperationsOverviewPage } from './pages/dashboard/OperationsOverviewPage';
@@ -19,6 +19,7 @@ import { AppointmentsPage } from './pages/appointments/AppointmentsPage';
 import { DoctorsPage } from './pages/doctors/DoctorsPage';
 import { EmrPage } from './pages/emr/EmrPage';
 import { PrescriptionsPage } from './pages/prescriptions/PrescriptionsPage';
+import { VitalsPage } from './pages/vitals/VitalsPage';
 import { WardsPage } from './pages/wards/WardsPage';
 import { AdmissionsPage } from './pages/admissions/AdmissionsPage';
 import { EmergencyPage } from './pages/emergency/EmergencyPage';
@@ -47,9 +48,42 @@ import { EnterprisePage } from './pages/enterprise/EnterprisePage';
 import { usePermission } from './hooks/usePermission';
 import { useLanguage } from './i18n/LanguageContext';
 
-function Protected({ children }: { children: React.ReactNode }) {
-  const token = useAuthStore((s) => s.accessToken);
-  return token ? <>{children}</> : <Navigate to="/login" replace />;
+// Direct workspace access: hydrate the real server-side Super User profile once without blocking initial render
+function SessionBootstrapper() {
+  const setSession = useAuthStore((s) => s.setSession);
+  const accessToken = useAuthStore((s) => s.accessToken);
+  const refreshToken = useAuthStore((s) => s.refreshToken);
+  useEffect(() => {
+    let active = true;
+    apiFetch<any>('/auth/me')
+      .then((u) => {
+        if (!active || !u?.id) return;
+        const userObj = {
+          id: u.id,
+          email: u.email,
+          firstName: u.firstName,
+          lastName: u.lastName,
+          phone: u.phone ?? null,
+          avatarUrl: u.avatarUrl ?? null,
+          twoFactorEnabled: Boolean(u.twoFactorEnabled),
+          roles: Array.isArray(u.roles) && u.roles.length > 0 ? u.roles : ['SUPER_ADMIN'],
+          employeeId: u.employee?.id ?? null,
+        };
+        if (accessToken && refreshToken) {
+          setSession(userObj, accessToken, refreshToken);
+        } else {
+          useAuthStore.setState({ user: userObj });
+        }
+      })
+      .catch(() => {
+        // Keep DEFAULT_SUPER_USER active in store
+      });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
 }
 
 function RolePortalGuard({ roles, children }: { roles: string[]; children: React.ReactNode }) {
@@ -78,11 +112,12 @@ function RoleLandingRoute() {
 export default function App() {
   return (
     <ErrorBoundary>
+      <SessionBootstrapper />
       <HashRouter>
         <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route element={<Protected><AppLayout /></Protected>}>
+          <Route path="/login" element={<Navigate to="/" replace />} />
+          <Route path="/register" element={<Navigate to="/" replace />} />
+          <Route element={<AppLayout />}>
             <Route path="/" element={<RoleLandingRoute />} />
             <Route path="/dashboard" element={<OperationsOverviewPage />} />
             <Route path="/profile" element={<ProfilePage />} />
@@ -97,6 +132,7 @@ export default function App() {
             <Route path="/doctors" element={<DoctorsPage />} />
             <Route path="/emr" element={<EmrPage />} />
             <Route path="/prescriptions" element={<PrescriptionsPage />} />
+            <Route path="/vitals" element={<VitalsPage />} />
             <Route path="/wards" element={<WardsPage />} />
             <Route path="/admissions" element={<AdmissionsPage />} />
             <Route path="/emergency" element={<EmergencyPage />} />

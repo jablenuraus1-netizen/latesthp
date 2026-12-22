@@ -24,10 +24,10 @@ import { apiFetch } from '../../lib/api';
 import { Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
 import { QuickModal } from '../../components/ui/QuickModal';
 import { SearchableSelect } from '../../components/ui/SearchableSelect';
-import { fmtDateOnly, fmtDateTime, sortByNameAsc } from '../../lib/utils';
+import { fmtDateOnly, fmtDateTime, fmtPlural, sortByNameAsc } from '../../lib/utils';
 
 const roundFio2 = (v: number) => Math.round(Number(v || 0) * 100) / 100;
-const ICU_BEDS = ['ICU · B-01', 'ICU · B-02', 'ICU · B-03', 'ICU · B-04', 'ICU · B-05', 'ICU · B-06', 'ICU · B-07', 'ICU · B-08'] as const;
+const ICU_BEDS = ['ICU Wing · B-11', 'ICU Wing · B-12', 'ICU Wing · B-13', 'ICU Wing · B-14', 'ICU Wing · B-15'] as const;
 
 export function IcuPage() {
   const qc = useQueryClient();
@@ -200,7 +200,7 @@ export function IcuPage() {
         <Card className="p-4">
           <p className="text-xs font-medium text-blue-600">Ventilator Avg FiO₂</p>
           <p className="text-2xl font-bold text-blue-600 mt-1">{kpis.avgFio2}%</p>
-          <p className="text-[11px] text-slate-500">{kpis.vents} log(s)</p>
+          <p className="text-[11px] text-slate-500">{fmtPlural(kpis.vents, 'log')}</p>
         </Card>
       </div>
 

@@ -611,6 +611,7 @@ router.get('/reports/comprehensive-analytics', async (req, res) => {
     appointments,
     invoices,
     payments,
+    refundAgg,
     admissions,
     wards,
     labs,
@@ -630,11 +631,28 @@ router.get('/reports/comprehensive-analytics', async (req, res) => {
     purchaseOrders,
   ] = await Promise.all([
     prisma.patient.count({ where: { deletedAt: null } }),
-    prisma.employee.count({ where: { designation: { contains: 'Doctor' }, deletedAt: null } }),
+    prisma.employee.count({
+      where: {
+        deletedAt: null,
+        status: { not: 'TERMINATED' },
+        OR: [
+          { licenseNumber: { startsWith: 'BMDC' } },
+          { designation: { contains: 'Doctor' } },
+          { designation: { contains: 'Physician' } },
+          { designation: { contains: 'Surgeon' } },
+          { designation: { contains: 'Cardiologist' } },
+          { designation: { contains: 'Neurologist' } },
+          { designation: { contains: 'Pediatrician' } },
+          { designation: { contains: 'Internist' } },
+          { designation: { contains: 'OB/GYN' } },
+        ],
+      },
+    }),
     prisma.employee.count({ where: { deletedAt: null } }),
     prisma.appointment.findMany({ include: { patient: true, doctor: { include: { department: true } } }, take: 500 }),
     prisma.invoice.findMany({ include: { patient: true, items: true }, take: 500 }),
     prisma.payment.findMany({ take: 500 }),
+    prisma.refund.aggregate({ _sum: { amount: true } }),
     prisma.admission.findMany({ include: { patient: true, bed: { include: { ward: true } } }, take: 200 }),
     prisma.ward.findMany({ include: { beds: true } }),
     prisma.labOrder.findMany({ include: { items: { include: { labTest: true } }, patient: true }, take: 200 }),
@@ -656,6 +674,8 @@ router.get('/reports/comprehensive-analytics', async (req, res) => {
 
   const totalRevenue = invoices.reduce((s, i) => s + Number(i.totalAmount ?? 0), 0);
   const collectedRevenue = invoices.reduce((s, i) => s + Number(i.paidAmount ?? 0), 0);
+  const refundedRevenue = Math.round(Number(refundAgg._sum.amount ?? 0) * 100) / 100;
+  const grossCollectedRevenue = Math.round((collectedRevenue + refundedRevenue) * 100) / 100;
   const outstandingAR = Math.max(0, totalRevenue - collectedRevenue);
 
   // Clinical Summary
@@ -691,6 +711,14 @@ router.get('/reports/comprehensive-analytics', async (req, res) => {
       dailyRate: w.dailyRate,
     };
   });
+
+  const icuWards = wards.filter((w) => w.wardType === 'ICU' || /icu/i.test(w.name));
+  const icuTotalBeds = icuWards.reduce((s, w) => s + w.beds.length, 0);
+  const icuOccupiedBeds = icuWards.reduce((s, w) => s + w.beds.filter((b) => b.status === 'OCCUPIED').length, 0);
+  const icuOccupancyRate = icuTotalBeds > 0 ? Math.round((icuOccupiedBeds / icuTotalBeds) * 100) : 0;
+
+  const noShowCount = appointments.filter((a) => a.status === 'NO_SHOW').length;
+  const noShowRate = appointments.length > 0 ? Number(((noShowCount / appointments.length) * 100).toFixed(1)) : 0;
 
   const departmentRevenue = departments.map((d) => {
     const deptDocIds = new Set(d.employees.map((e) => e.id));
@@ -750,6 +778,8 @@ router.get('/reports/comprehensive-analytics', async (req, res) => {
       totalStaff: staffCount,
       totalRevenueBdt: totalRevenue,
       collectedRevenueBdt: collectedRevenue,
+      grossCollectedBdt: grossCollectedRevenue,
+      refundedBdt: refundedRevenue,
       outstandingArBdt: outstandingAR,
       activeAdmissions: admissions.filter((a) => a.status === 'ADMITTED').length,
       ambulanceCount: ambulances.length,
@@ -764,7 +794,7 @@ router.get('/reports/comprehensive-analytics', async (req, res) => {
         { level: 'GREEN (Standard)', count: 39, percentage: 25 },
       ],
       maternityStats: { deliveries: 42, cSections: 18, antenatalActive: 128 },
-      icuUtilization: { totalBeds: 32, occupiedBeds: 24, occupancyRate: 75, avgVentilatorDays: 4.2 },
+      icuUtilization: { totalBeds: icuTotalBeds, occupiedBeds: icuOccupiedBeds, occupancyRate: icuOccupancyRate, avgVentilatorDays: 4.2 },
       surgeryVolume: { elective: 86, emergency: 34, successRate: 98.4 },
     },
     financial: {
@@ -795,7 +825,7 @@ router.get('/reports/comprehensive-analytics', async (req, res) => {
     },
     operational: {
       wardOccupancy,
-      appointmentStats: { total: appointments.length, completed: appointments.filter((a) => a.status === 'COMPLETED').length, noShow: appointments.filter((a) => a.status === 'NO_SHOW').length, cancelled: appointments.filter((a) => a.status === 'CANCELLED').length },
+      appointmentStats: { total: appointments.length, completed: appointments.filter((a) => a.status === 'COMPLETED').length, noShow: noShowCount, noShowRate, cancelled: appointments.filter((a) => a.status === 'CANCELLED').length },
       ambulanceSummary: ambulances.map((am) => ({ plate: am.plateNumber, type: am.vehicleType, status: am.status, driver: am.driverName })),
       facilityWorkOrders: workOrders.map((wo) => ({ title: wo.title, category: wo.category, priority: wo.priority, status: wo.status })),
     },

@@ -57,7 +57,7 @@ const UPPER_ACRONYMS = new Set([
   'HL7', 'FHIR', 'RBAC', 'SOP', 'ISO', 'CAPA', 'AMA', 'NPO', 'POS', 'HVAC', 'PWA', 'AUC',
   'API', 'KPI', 'IOT', 'GPS', 'VIP', 'CCTV', 'LED', 'UPS', 'AED', 'BDT', 'TAT', 'MRP',
   'CRM', 'FAQ', 'DNA', 'RNA', 'RBC', 'WBC', 'EEG', 'EMG', 'FFP', 'PRBC', 'IVF', 'NICU',
-  'PICU', 'CCU', 'MICU', 'SICU', 'HDU', 'OT', 'CSSD', 'USD',
+  'PICU', 'CCU', 'MICU', 'SICU', 'HDU', 'OT', 'CSSD', 'USD', 'MRSA', 'QR',
 ]);
 
 export function fmtEnum(value: string | null | undefined): string {
@@ -69,6 +69,7 @@ export function fmtEnum(value: string | null | undefined): string {
     .filter(Boolean)
     .map((part) => {
       const upper = part.toUpperCase();
+      if (upper === 'XRAY') return 'X-Ray';
       if (UPPER_ACRONYMS.has(upper)) return upper;
       return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
     })
@@ -77,6 +78,12 @@ export function fmtEnum(value: string | null | undefined): string {
     return translateText(humanized, 'bn');
   }
   return humanized;
+}
+
+export function fmtPlural(count: number, singular: string, plural?: string): string {
+  const n = Number(count) || 0;
+  const word = Math.abs(n) === 1 ? singular : (plural ?? `${singular}s`);
+  return `${n} ${word}`;
 }
 
 export const humanizeEnum = fmtEnum;

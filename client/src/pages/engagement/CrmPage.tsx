@@ -203,14 +203,16 @@ export function CrmPage() {
           <p className="text-2xl font-bold tabular-nums text-emerald-600 mt-1">
             {summary.activeCampaigns ?? 0}/{summary.totalCampaigns ?? 0}
           </p>
-          <p className="text-xs text-slate-500 mt-0.5 tabular-nums">{summary.qualifiedLeads ?? 0} qualified leads</p>
+          <p className="text-xs text-slate-500 mt-0.5 tabular-nums">{summary.qualifiedLeads ?? 0} qualified {summary.qualifiedLeads === 1 ? 'lead' : 'leads'}</p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs font-medium text-slate-500">Audience Reach</p>
+          <p className="text-xs font-medium text-slate-500">Est. Audience Reach</p>
           <p className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100 mt-1">
             {(summary.totalReach ?? 0).toLocaleString()}
           </p>
-          <p className="text-xs text-slate-500 mt-0.5">Segmented patients</p>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Simulated estimate{summary.totalPatientsCount != null ? ` (${summary.totalPatientsCount} registered)` : ''}
+          </p>
         </Card>
         <Card className="p-4">
           <p className="text-xs font-medium text-slate-500">Avg Delivery Rate</p>
@@ -240,11 +242,18 @@ export function CrmPage() {
           </div>
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 6, right: 12, left: -16, bottom: 0 }}>
+              <BarChart data={chartData} margin={{ top: 6, right: 16, left: -16, bottom: 10 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                <XAxis
+                  dataKey="name"
+                  interval={0}
+                  tick={{ fontSize: 11, fill: '#64748b' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                 <Tooltip
+                  labelFormatter={(label) => String(label)}
                   contentStyle={{
                     backgroundColor: '#0f172a',
                     border: 'none',

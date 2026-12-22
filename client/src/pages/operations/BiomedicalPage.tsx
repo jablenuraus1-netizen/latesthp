@@ -434,7 +434,7 @@ export function BiomedicalPage() {
             <Clock className="h-4 w-4 text-rose-600" />
           </div>
           <p className="text-2xl font-bold text-rose-600 mt-1">{totalDowntime}h</p>
-          <p className="text-[11px] text-slate-500">{openWoCount} open repair work orders</p>
+          <p className="text-[11px] text-slate-500">{openWoCount} open repair work order{openWoCount === 1 ? '' : 's'}</p>
         </Card>
       </div>
 
@@ -482,28 +482,30 @@ export function BiomedicalPage() {
           <>
             <table className="w-full text-xs text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
-                  <th className="px-2.5 py-2.5 cursor-pointer select-none" onClick={() => toggleSort('name')}>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
+                  <th className="px-2 py-2 cursor-pointer select-none" onClick={() => toggleSort('name')}>
                     <span className="inline-flex items-center gap-1">Equipment <ArrowUpDown className="h-3 w-3" /></span>
                   </th>
-                  <th className="px-2.5 py-2.5">Dept / Loc</th>
-                  <th className="px-2.5 py-2.5 cursor-pointer select-none whitespace-nowrap" onClick={() => toggleSort('riskClass')}>
+                  <th className="px-2 py-2">Dept / Loc</th>
+                  <th className="px-2 py-2 cursor-pointer select-none" onClick={() => toggleSort('riskClass')}>
                     <span className="inline-flex items-center gap-1">Status <ArrowUpDown className="h-3 w-3" /></span>
                   </th>
-                  <th className="px-2.5 py-2.5 cursor-pointer select-none whitespace-nowrap" onClick={() => toggleSort('nextCalibration')}>
+                  <th className="px-2 py-2 cursor-pointer select-none" onClick={() => toggleSort('nextCalibration')}>
                     <span className="inline-flex items-center gap-1">Cal / PM <ArrowUpDown className="h-3 w-3" /></span>
                   </th>
-                  <th className="px-2.5 py-2.5 whitespace-nowrap">Warranty</th>
-                  <th className="px-2.5 py-2.5 cursor-pointer select-none whitespace-nowrap" onClick={() => toggleSort('downtimeHours')}>
-                    <span className="inline-flex items-center gap-1">Downtime/WOs <ArrowUpDown className="h-3 w-3" /></span>
+                  <th className="px-2 py-2">Warranty</th>
+                  <th className="px-2 py-2 cursor-pointer select-none" onClick={() => toggleSort('downtimeHours')}>
+                    <span className="inline-flex items-center gap-1">Downtime <ArrowUpDown className="h-3 w-3" /></span>
                   </th>
-                  <th className="px-2.5 py-2.5 text-right whitespace-nowrap">Actions</th>
+                  <th className="px-2 py-2 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {paged.map((a) => (
+                {paged.map((a) => {
+                  const woCount = (a.workOrders ?? []).length;
+                  return (
                   <tr key={a.id} className="border-b border-slate-100 dark:border-slate-800/60 align-top hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                    <td className="px-2.5 py-2.5 max-w-[230px]">
+                    <td className="px-2 py-2 max-w-[175px]">
                       <div className="flex items-start gap-2">
                         {a.photoUrl ? (
                           <button
@@ -518,58 +520,59 @@ export function BiomedicalPage() {
                           <Avatar src={null} name={a.name} size="sm" shape="rounded" />
                         )}
                         <div className="min-w-0">
-                          <div className="font-semibold text-slate-900 dark:text-slate-100 truncate">{a.name}</div>
+                          <div className="font-semibold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2">{a.name}</div>
                           <div className="text-[11px] text-slate-500 truncate">{a.manufacturer} · {a.model}</div>
                         </div>
                       </div>
                     </td>
-                    <td className="px-2.5 py-2.5 max-w-[125px]">
+                    <td className="px-2 py-2 max-w-[110px]">
                       <div className="font-medium text-slate-800 dark:text-slate-200 truncate">{a.department}</div>
                       <div className="text-[11px] text-slate-500 truncate">{a.location}</div>
                     </td>
-                    <td className="px-2.5 py-2.5 whitespace-nowrap space-y-1">
+                    <td className="px-2 py-2 space-y-1">
                       <div><Badge tone={STATUS_TONE[a.status] ?? 'neutral'}>{fmtEnum(a.status)}</Badge></div>
                       <div><Badge tone={RISK_TONE[a.riskClass] ?? 'blue'}>{fmtEnum(a.riskClass)}</Badge></div>
                     </td>
-                    <td className="px-2.5 py-2.5 whitespace-nowrap space-y-1">
-                      <div className="flex items-center gap-1">
-                        <span className="text-slate-500 w-7">Cal:</span>
+                    <td className="px-2 py-2 space-y-1 text-[11px]">
+                      <div className="flex flex-wrap items-center gap-1">
+                        <span className="text-slate-500">Cal:</span>
                         <span className="font-medium tabular-nums">{fmtDateOnly(a.nextCalibration)}</span>
                         <Badge tone={DUE_TONE[a.calibrationStatus] ?? 'neutral'}>{fmtEnum(a.calibrationStatus)}</Badge>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <span className="text-slate-500 w-7">PM:</span>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <span className="text-slate-500">PM:</span>
                         <span className="font-medium tabular-nums">{fmtDateOnly(a.pmDueDate)}</span>
                         <Badge tone={DUE_TONE[a.pmStatus] ?? 'neutral'}>{fmtEnum(a.pmStatus)}</Badge>
                       </div>
                     </td>
-                    <td className="px-2.5 py-2.5 whitespace-nowrap space-y-1">
+                    <td className="px-2 py-2 space-y-1">
                       <Badge tone={WARRANTY_TONE[a.warrantyStatus] ?? 'neutral'}>{fmtEnum(a.warrantyStatus)}</Badge>
-                      <div className="text-[11px] text-slate-500 tabular-nums">{a.warrantyUntil ? fmtDateOnly(a.warrantyUntil) : 'None'}</div>
+                      <div className="text-[11px] text-slate-500 tabular-nums whitespace-nowrap">{a.warrantyUntil ? fmtDateOnly(a.warrantyUntil) : 'None'}</div>
                     </td>
-                    <td className="px-2.5 py-2.5 whitespace-nowrap">
+                    <td className="px-2 py-2 whitespace-nowrap">
                       <div className={`font-semibold tabular-nums ${a.downtimeHours > 8 ? 'text-rose-600' : 'text-slate-700 dark:text-slate-300'}`}>
                         {a.downtimeHours}h
                       </div>
                       <div className="text-[11px] text-slate-500 tabular-nums">
-                        {(a.workOrders ?? []).length} WOs · {a.openWorkOrders} open
+                        {woCount} {woCount === 1 ? 'WO' : 'WOs'} · {a.openWorkOrders} open
                       </div>
                     </td>
-                    <td className="px-2.5 py-2.5 text-right whitespace-nowrap">
+                    <td className="px-2 py-2 text-right whitespace-nowrap">
                       <div className="inline-flex gap-1">
-                        <Button variant="secondary" className="px-2 py-1 text-xs whitespace-nowrap shrink-0" title="Repair / PM Work Orders" onClick={() => { setWoAsset(a); setWoForm({ ...woForm, technicianId: techOptions[0]?.value ?? '' }); }}>
-                          <Wrench className="h-3.5 w-3.5" /> WOs
+                        <Button variant="secondary" className="px-1.5 py-1 text-[11px] whitespace-nowrap shrink-0" title="Repair / PM Work Orders" onClick={() => { setWoAsset(a); setWoForm({ ...woForm, technicianId: techOptions[0]?.value ?? '' }); }}>
+                          <Wrench className="h-3 w-3" /> {woCount === 1 ? 'WO' : 'WOs'}
                         </Button>
-                        <Button variant="secondary" className="px-2 py-1 text-xs whitespace-nowrap shrink-0" title="Print QR / Asset Label" onClick={() => setQrAsset(a)}>
-                          <QrCode className="h-3.5 w-3.5" /> QR
+                        <Button variant="secondary" className="px-1.5 py-1 text-[11px] whitespace-nowrap shrink-0" title="Print QR / Asset Label" onClick={() => setQrAsset(a)}>
+                          <QrCode className="h-3 w-3" /> QR
                         </Button>
-                        <Button variant="secondary" className="px-2 py-1 text-xs whitespace-nowrap shrink-0" title="Edit Asset" onClick={() => openEdit(a)}>
-                          <Pencil className="h-3.5 w-3.5" />
+                        <Button variant="secondary" className="px-1.5 py-1 text-[11px] whitespace-nowrap shrink-0" title="Edit Asset" onClick={() => openEdit(a)}>
+                          <Pencil className="h-3 w-3" />
                         </Button>
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
                 {paged.length === 0 && (
                   <tr>
                     <td colSpan={7} className="px-4 py-8 text-center text-sm text-slate-500">

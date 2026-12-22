@@ -683,6 +683,58 @@ async function main() {
   } else {
     console.log(`  skip bb_requests (already ${existingBbReqs.length})`);
   }
+
+  // 10) Governance & Interop: backfill witness/procedure metadata for SIGNED/GRANTED consents and category metadata for ECG reports
+  const rawConsents = await prisma.consent.findMany({ where: { status: 'GRANTED' } });
+  let backfilledConsents = 0;
+  for (const c of rawConsents) {
+    const key = `consent_meta:${c.id}`;
+    const exists = await prisma.setting.findUnique({ where: { key } });
+    if (exists) continue;
+    await prisma.setting.create({
+      data: {
+        key,
+        group: 'META',
+        value: JSON.stringify({
+          displayStatus: 'SIGNED',
+          templateType: 'SURGICAL',
+          witnessName: 'Nurse Tasnim Akter',
+          witnessRole: 'Charge Nurse',
+          verifiedByClinician: true,
+          procedureName: 'Laparoscopic Cholecystectomy (Pre-op)',
+          encounterRef: 'SUR-2026-104 · OT Suite 2',
+          department: 'General Surgery',
+          signatureMethod: 'Digital Pad (Patient)',
+          language: 'English / Bengali',
+        }),
+      },
+    });
+    backfilledConsents += 1;
+  }
+  console.log(`  backfilled consent_meta: ${backfilledConsents}`);
+
+  const ecgDocs = await prisma.document.findMany({ where: { category: 'CLINICAL_REPORT' } });
+  let backfilledDms = 0;
+  for (const d of ecgDocs) {
+    const key = `dms_meta:${d.id}`;
+    const exists = await prisma.setting.findUnique({ where: { key } });
+    if (exists) continue;
+    await prisma.setting.create({
+      data: {
+        key,
+        group: 'META',
+        value: JSON.stringify({
+          displayCategory: 'Clinical Reports',
+          accessLevel: 'CLINICAL_TEAM',
+          department: 'Cardiology',
+          retentionYears: 7,
+          summary: 'External 12-lead ECG and transthoracic echocardiogram report PDF.',
+        }),
+      },
+    });
+    backfilledDms += 1;
+  }
+  console.log(`  backfilled dms_meta (Clinical Reports): ${backfilledDms}`);
 }
 
 main()

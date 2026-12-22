@@ -154,7 +154,7 @@ export function PaymentsPage() {
           <div>
             <p className="font-semibold uppercase tracking-wide text-slate-500">End-of-Day Reconciliation Summary</p>
             <p className="text-slate-600 dark:text-slate-400 mt-0.5">
-              Today&apos;s Drawer ({fmtDateOnly(new Date())}): <strong>{kpis.todayCount}</strong> transaction(s)
+              Today&apos;s Drawer ({fmtDateOnly(new Date())}): <strong>{kpis.todayCount}</strong> {kpis.todayCount === 1 ? 'transaction' : 'transactions'}
             </p>
           </div>
           <div className="flex flex-wrap gap-5 tabular-nums">
@@ -256,7 +256,7 @@ export function PaymentsPage() {
         </div>
 
         <div className="flex items-center justify-between pt-2 text-xs text-slate-500">
-          <span>Showing {paged.length} of {filtered.length} payment(s)</span>
+          <span>Showing {paged.length} of {filtered.length} {filtered.length === 1 ? 'payment' : 'payments'}</span>
           <div className="flex items-center gap-2">
             <Button variant="secondary" className="py-1 px-2.5 text-xs" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)}>Prev</Button>
             <span>Page {safePage} of {totalPages}</span>

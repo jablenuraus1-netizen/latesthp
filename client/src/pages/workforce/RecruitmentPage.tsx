@@ -55,7 +55,7 @@ export function RecruitmentPage() {
     openings: 1,
     status: 'OPEN',
     description: '',
-    salaryRange: '৳4,500 – ৳6,800 / mo',
+    salaryRange: '৳30,000 – ৳55,000 / mo',
   });
 
   const [pipelineJob, setPipelineJob] = useState<any | null>(null);
@@ -70,7 +70,7 @@ export function RecruitmentPage() {
     gender: 'OTHER',
     designation: '',
     departmentId: '',
-    baseSalary: 5200,
+    baseSalary: 38000,
     employmentType: 'FULL_TIME',
   });
 
@@ -102,8 +102,9 @@ export function RecruitmentPage() {
   }, [jobs, search, statusFilter]);
 
   const kpis = useMemo(() => {
-    const openRoles = jobs.filter((j) => j.status === 'OPEN').length;
-    const totalOpenings = jobs.reduce((s, j) => s + Number(j.vacancies ?? j.openings ?? 0), 0);
+    const activeJobs = jobs.filter((j) => ['OPEN', 'INTERVIEWING'].includes(String(j.status).toUpperCase()));
+    const openRoles = activeJobs.length;
+    const totalOpenings = activeJobs.reduce((s, j) => s + Number(j.vacancies ?? j.openings ?? 0), 0);
     const totalApplicants = jobs.reduce((s, j) => s + (j.candidates?.length ?? j.applicants ?? 0), 0);
     const invalidDepts = jobs.filter((j) => !j.departmentValid).length;
     return { total: jobs.length, openRoles, totalOpenings, totalApplicants, invalidDepts };
@@ -197,7 +198,7 @@ export function RecruitmentPage() {
       openings: 1,
       status: 'OPEN',
       description: '',
-      salaryRange: '৳4,500 – ৳6,800 / mo',
+      salaryRange: '৳30,000 – ৳55,000 / mo',
     });
     setJobOpen(true);
   };
@@ -226,7 +227,7 @@ export function RecruitmentPage() {
       gender: 'OTHER',
       designation: job.jobTitle,
       departmentId: job.departmentId ?? departments.find((d: any) => d.name.toLowerCase() === String(job.department).toLowerCase())?.id ?? '',
-      baseSalary: job.jobTitle.toLowerCase().includes('doctor') || job.jobTitle.toLowerCase().includes('consultant') ? 13500 : 5200,
+      baseSalary: /doctor|consultant|physician|surgeon|radiolog/i.test(job.jobTitle) ? 150000 : 38000,
       employmentType: 'FULL_TIME',
     });
   };
@@ -280,10 +281,12 @@ export function RecruitmentPage() {
         <Card className="p-4">
           <p className="text-xs font-medium text-slate-500">Active Requisitions</p>
           <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 mt-1">{kpis.openRoles}</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">Open &amp; Interviewing</p>
         </Card>
         <Card className="p-4">
           <p className="text-xs font-medium text-emerald-600">Total Openings</p>
           <p className="text-2xl font-bold text-emerald-600 mt-1">{kpis.totalOpenings}</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">Across Open &amp; Interviewing</p>
         </Card>
         <Card className="p-4">
           <p className="text-xs font-medium text-blue-600">Pipeline Candidates</p>
@@ -451,7 +454,7 @@ export function RecruitmentPage() {
         >
           <div className="space-y-4">
             <div className="text-xs text-slate-500">
-              {pipelineJob.department} · {pipelineJob.salaryRange} · {pipelineJob.vacancies ?? pipelineJob.openings ?? 1} opening(s)
+              {pipelineJob.department} · {pipelineJob.salaryRange} · {pipelineJob.vacancies ?? pipelineJob.openings ?? 1} {(pipelineJob.vacancies ?? pipelineJob.openings ?? 1) === 1 ? 'opening' : 'openings'}
             </div>
 
             <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">

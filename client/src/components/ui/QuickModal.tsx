@@ -21,20 +21,20 @@ export function QuickModal({
     xl: 'max-w-4xl',
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-[1px] p-4">
-      <div className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl w-full ${widths[size]} max-h-[90vh] overflow-y-auto`}>
-        <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t(title)}</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#141824]/60 backdrop-blur-[2px] p-4">
+      <div className={`bg-[#FFFFFF] dark:bg-[#1D2334] border border-[#232A3F]/15 dark:border-[#EEF0F6]/15 rounded-[20px] shadow-2xl w-full ${widths[size]} max-h-[90vh] overflow-y-auto`}>
+        <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 border-b border-[#232A3F]/10 dark:border-[#EEF0F6]/10 bg-[#FFFFFF] dark:bg-[#1D2334] rounded-t-[20px]">
+          <h2 className="text-lg font-semibold text-[#232A3F] dark:text-[#EEF0F6]">{t(title)}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-xl leading-none px-1.5 py-0.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="text-[#232A3F]/60 dark:text-[#EEF0F6]/60 hover:text-[#232A3F] dark:hover:text-[#EEF0F6] text-xl leading-none h-8 w-8 flex items-center justify-center rounded-full hover:bg-[#F6F3EC] dark:hover:bg-[#141824] transition-colors"
             aria-label={t('Close')}
           >
             &times;
           </button>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="p-6">{children}</div>
       </div>
     </div>
   );

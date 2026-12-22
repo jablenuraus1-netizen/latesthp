@@ -6,13 +6,13 @@ import {
   ArrowUpDown,
   CheckCircle2,
   ClipboardCheck,
-  DollarSign,
   FileCode2,
   MessageSquareWarning,
   Pencil,
   Plus,
   Search,
   Trash2,
+  Wallet,
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -454,7 +454,7 @@ export function CodingPage() {
         <Card className="p-4">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-slate-500">Expected vs Actual</p>
-            <DollarSign className="h-4 w-4 text-emerald-600" />
+            <Wallet className="h-4 w-4 text-slate-500" />
           </div>
           <p className="text-lg font-bold mt-1">
             {fmtCurrency(summary?.totalActual ?? 0)}
@@ -517,26 +517,26 @@ export function CodingPage() {
               <p className="p-6 text-sm text-slate-500">Loading coding encounters...</p>
             ) : (
               <>
-                <table className="w-full text-sm text-left border-collapse">
+                <table className="w-full text-xs text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
-                      <th className="px-3.5 py-2.5 cursor-pointer select-none" onClick={() => toggleSort('admittedAt')}>
-                        <span className="inline-flex items-center gap-1">Encounter / Date <ArrowUpDown className="h-3 w-3" /></span>
+                    <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/50">
+                      <th className="px-2 py-2 cursor-pointer select-none" onClick={() => toggleSort('admittedAt')}>
+                        <span className="inline-flex items-center gap-1">Encounter <ArrowUpDown className="h-3 w-3" /></span>
                       </th>
-                      <th className="px-3.5 py-2.5 cursor-pointer select-none" onClick={() => toggleSort('patientName')}>
+                      <th className="px-2 py-2 cursor-pointer select-none" onClick={() => toggleSort('patientName')}>
                         <span className="inline-flex items-center gap-1">Patient / Bed <ArrowUpDown className="h-3 w-3" /></span>
                       </th>
-                      <th className="px-3.5 py-2.5">ICD-10-CM &amp; CPT/PCS</th>
-                      <th className="px-3.5 py-2.5 cursor-pointer select-none" onClick={() => toggleSort('drgWeight')}>
+                      <th className="px-2 py-2">ICD-10 &amp; CPT</th>
+                      <th className="px-2 py-2 cursor-pointer select-none" onClick={() => toggleSort('drgWeight')}>
                         <span className="inline-flex items-center gap-1">DRG / CMI <ArrowUpDown className="h-3 w-3" /></span>
                       </th>
-                      <th className="px-3.5 py-2.5 cursor-pointer select-none" onClick={() => toggleSort('expectedReimbursement')}>
-                        <span className="inline-flex items-center gap-1">Reimbursement <ArrowUpDown className="h-3 w-3" /></span>
+                      <th className="px-2 py-2 cursor-pointer select-none" onClick={() => toggleSort('expectedReimbursement')}>
+                        <span className="inline-flex items-center gap-1">Reimb. <ArrowUpDown className="h-3 w-3" /></span>
                       </th>
-                      <th className="px-3.5 py-2.5 cursor-pointer select-none" onClick={() => toggleSort('status')}>
-                        <span className="inline-flex items-center gap-1">Status / Coder <ArrowUpDown className="h-3 w-3" /></span>
+                      <th className="px-2 py-2 cursor-pointer select-none" onClick={() => toggleSort('status')}>
+                        <span className="inline-flex items-center gap-1">Status <ArrowUpDown className="h-3 w-3" /></span>
                       </th>
-                      <th className="px-3.5 py-2.5 text-right">Actions</th>
+                      <th className="px-2 py-2 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -544,15 +544,15 @@ export function CodingPage() {
                       const nextStep = NEXT_STATUS[enc.status];
                       return (
                         <tr key={enc.id} className="border-b border-slate-100 dark:border-slate-800/60 align-top hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                          <td className="px-3.5 py-3 whitespace-nowrap">
+                          <td className="px-2 py-2 whitespace-nowrap">
                             <div className="font-semibold text-xs text-slate-900 dark:text-slate-100">{fmtDateOnly(enc.admittedAt)}</div>
-                            <div className="text-[11px] text-slate-500 mt-0.5">{enc.attendingDoctor}</div>
+                            <div className="text-[11px] text-slate-500 mt-0.5 truncate max-w-[115px]">{enc.attendingDoctor}</div>
                           </td>
-                          <td className="px-3.5 py-3">
+                          <td className="px-2 py-2 max-w-[125px]">
                             <div className="font-semibold text-slate-900 dark:text-slate-100">{enc.patientName}</div>
-                            <div className="text-[11px] text-slate-500">{enc.bedLabel}</div>
+                            <div className="text-[11px] text-slate-500 truncate">{enc.bedLabel}</div>
                           </td>
-                          <td className="px-3.5 py-3 text-xs max-w-[280px] space-y-1">
+                          <td className="px-2 py-2 text-[11px] max-w-[190px] space-y-1">
                             {enc.primaryIcd10 ? (
                               <div>
                                 <span className="font-mono font-semibold text-blue-700 dark:text-blue-300">{enc.primaryIcd10.code}</span>{' '}
@@ -564,7 +564,7 @@ export function CodingPage() {
                             {(enc.secondaryIcd10s ?? []).length > 0 && (
                               <div className="flex flex-wrap gap-1">
                                 {enc.secondaryIcd10s.map((s: any) => (
-                                  <span key={s.code} title={s.description} className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-[10px]">
+                                  <span key={s.code} title={s.description} className="rounded bg-slate-100 dark:bg-slate-800 px-1 py-0.5 font-mono text-[10px]">
                                     +{s.code}
                                   </span>
                                 ))}
@@ -573,59 +573,59 @@ export function CodingPage() {
                             {(enc.procedures ?? []).length > 0 && (
                               <div className="flex flex-wrap gap-1">
                                 {enc.procedures.map((p: any) => (
-                                  <span key={p.code} title={p.description} className="rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 px-1.5 py-0.5 font-mono text-[10px]">
+                                  <span key={p.code} title={p.description} className="rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 px-1 py-0.5 font-mono text-[10px]">
                                     CPT {p.code}
                                   </span>
                                 ))}
                               </div>
                             )}
                           </td>
-                          <td className="px-3.5 py-3 text-xs whitespace-nowrap">
+                          <td className="px-2 py-2 text-[11px] max-w-[115px]">
                             {enc.drgCode ? (
                               <>
                                 <div className="font-mono font-bold text-slate-900 dark:text-slate-100">{enc.drgCode}</div>
-                                <div className="text-[11px] text-slate-500 max-w-[160px] truncate" title={enc.drgDescription}>{enc.drgDescription}</div>
-                                <div className="text-[11px] font-mono text-indigo-600">Wt {Number(enc.drgWeight).toFixed(2)}</div>
+                                <div className="text-[10px] text-slate-500 truncate" title={enc.drgDescription}>{enc.drgDescription}</div>
+                                <div className="text-[10px] font-mono text-indigo-600">Wt {Number(enc.drgWeight).toFixed(2)}</div>
                               </>
                             ) : (
                               <span className="text-slate-400">Unassigned</span>
                             )}
                           </td>
-                          <td className="px-3.5 py-3 text-xs whitespace-nowrap">
-                            <div><span className="text-slate-500">Exp:</span> <span className="font-semibold">{fmtCurrency(enc.expectedReimbursement || 0)}</span></div>
-                            <div><span className="text-slate-500">Act:</span> <span className="font-semibold">{fmtCurrency(enc.actualReimbursement || 0)}</span></div>
+                          <td className="px-2 py-2 text-[11px] whitespace-nowrap">
+                            <div><span className="text-slate-500">Exp:</span> <span className="font-semibold tabular-nums">{fmtCurrency(enc.expectedReimbursement || 0)}</span></div>
+                            <div><span className="text-slate-500">Act:</span> <span className="font-semibold tabular-nums">{fmtCurrency(enc.actualReimbursement || 0)}</span></div>
                             {enc.expectedReimbursement > 0 && (
-                              <div className={`text-[11px] font-mono ${enc.variance < 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                              <div className={`text-[10px] font-mono ${enc.variance < 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
                                 {enc.variance >= 0 ? '+' : ''}{fmtCurrency(enc.variance)}
                               </div>
                             )}
                           </td>
-                          <td className="px-3.5 py-3 text-xs whitespace-nowrap space-y-1">
-                            <div className="flex items-center gap-1.5">
+                          <td className="px-2 py-2 text-[11px] space-y-1">
+                            <div className="flex flex-wrap items-center gap-1">
                               <Badge tone={STATUS_TONE[enc.status] ?? 'neutral'}>{fmtEnum(enc.status)}</Badge>
                               {enc.openQueryCount > 0 && (
                                 <Badge tone="rose">{enc.openQueryCount} Query</Badge>
                               )}
                             </div>
-                            <div className="text-[11px] text-slate-500">{enc.coderName || 'Unassigned coder'}</div>
+                            <div className="text-[10px] text-slate-500 truncate max-w-[100px]">{enc.coderName || 'Unassigned'}</div>
                             {enc.codedAt && <div className="text-[10px] text-slate-400">Coded {fmtDateOnly(enc.codedAt)}</div>}
                           </td>
-                          <td className="px-3.5 py-3 text-right whitespace-nowrap">
-                            <div className="inline-flex flex-wrap justify-end gap-1">
+                          <td className="px-2 py-2 text-right">
+                            <div className="inline-flex flex-wrap justify-end gap-1 max-w-[145px]">
                               {nextStep && (
                                 <Button
-                                  className="px-2 py-1 text-xs"
+                                  className="px-1.5 py-0.5 text-[11px] whitespace-nowrap shrink-0"
                                   disabled={advanceStatusMut.isPending}
                                   onClick={() => advanceStatusMut.mutate({ id: enc.id, status: nextStep.next })}
                                 >
                                   {nextStep.label} <ArrowRight className="h-3 w-3" />
                                 </Button>
                               )}
-                              <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => setQueryTarget(enc)}>
-                                <AlertCircle className="h-3.5 w-3.5" /> Queries ({(enc.queries ?? []).length})
+                              <Button variant="secondary" className="px-1.5 py-0.5 text-[11px] whitespace-nowrap shrink-0" onClick={() => setQueryTarget(enc)}>
+                                <AlertCircle className="h-3 w-3" /> Query ({(enc.queries ?? []).length})
                               </Button>
-                              <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => openEditEncounter(enc)}>
-                                <Pencil className="h-3.5 w-3.5" /> Code
+                              <Button variant="secondary" className="px-1.5 py-0.5 text-[11px] whitespace-nowrap shrink-0" onClick={() => openEditEncounter(enc)}>
+                                <Pencil className="h-3 w-3" /> Code
                               </Button>
                             </div>
                           </td>

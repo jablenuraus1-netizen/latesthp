@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { BarChart3, Download, Filter, Printer, RefreshCw, Search } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
-import { Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
+import { Badge, Button, Card, Input, Select, Skeleton } from '../../components/ui/Primitives';
 import { downloadAuthFile } from '../../components/ui/QuickModal';
 import { fmtCurrency, fmtNumber, sortByNameAsc } from '../../lib/utils';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -76,38 +76,49 @@ export function ReportsPage() {
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3 print:grid-cols-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 print:grid-cols-4">
         <Card className="p-3.5">
-          <p className="text-[11px] font-medium text-slate-500">{t('Total Patients')}</p>
-          <p className="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100 mt-1">{tn(kpis.totalPatients ?? 0)}</p>
+          <p className="text-[11px] font-medium text-slate-500 whitespace-nowrap">{t('Total Patients')}</p>
+          {isLoading ? <Skeleton className="h-7 w-14 mt-1" /> : <p className="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100 mt-1">{tn(kpis.totalPatients ?? 0)}</p>}
         </Card>
         <Card className="p-3.5">
-          <p className="text-[11px] font-medium text-slate-500">{t('Doctors')}</p>
-          <p className="text-xl font-bold tabular-nums text-indigo-600 mt-1">{tn(kpis.totalDoctors ?? 0)}</p>
+          <p className="text-[11px] font-medium text-slate-500 whitespace-nowrap">{t('Doctors')}</p>
+          {isLoading ? <Skeleton className="h-7 w-12 mt-1" /> : <p className="text-xl font-bold tabular-nums text-indigo-600 mt-1">{tn(kpis.totalDoctors ?? 0)}</p>}
         </Card>
         <Card className="p-3.5">
-          <p className="text-[11px] font-medium text-slate-500">{t('Total Staff')}</p>
-          <p className="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100 mt-1">{tn(kpis.totalStaff ?? 0)}</p>
+          <p className="text-[11px] font-medium text-slate-500 whitespace-nowrap">{t('Total Staff')}</p>
+          {isLoading ? <Skeleton className="h-7 w-12 mt-1" /> : <p className="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100 mt-1">{tn(kpis.totalStaff ?? 0)}</p>}
         </Card>
         <Card className="p-3.5">
-          <p className="text-[11px] font-medium text-slate-500">{t('Total Billed')}</p>
-          <p className="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100 mt-1">{fmtCurrency(kpis.totalRevenueBdt ?? 0)}</p>
+          <p className="text-[11px] font-medium text-slate-500 whitespace-nowrap">{t('IPD Admitted')}</p>
+          {isLoading ? <Skeleton className="h-7 w-12 mt-1" /> : <p className="text-xl font-bold tabular-nums text-blue-600 mt-1">{tn(kpis.activeAdmissions ?? 0)}</p>}
         </Card>
         <Card className="p-3.5">
-          <p className="text-[11px] font-medium text-slate-500">{t('Collected (৳)')}</p>
-          <p className="text-xl font-bold tabular-nums text-emerald-600 mt-1">{fmtCurrency(kpis.collectedRevenueBdt ?? 0)}</p>
+          <p className="text-[11px] font-medium text-slate-500 whitespace-nowrap">{t('Total Billed')}</p>
+          {isLoading ? <Skeleton className="h-7 w-24 mt-1" /> : <p className="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100 mt-1 whitespace-nowrap">{fmtCurrency(kpis.totalRevenueBdt ?? 0)}</p>}
         </Card>
         <Card className="p-3.5">
-          <p className="text-[11px] font-medium text-slate-500">{t('Outstanding AR')}</p>
-          <p className="text-xl font-bold tabular-nums text-amber-600 mt-1">{fmtCurrency(kpis.outstandingArBdt ?? 0)}</p>
+          <p className="text-[11px] font-medium text-slate-500 whitespace-nowrap">{t('Net Collected')}</p>
+          {isLoading ? (
+            <Skeleton className="h-7 w-24 mt-1" />
+          ) : (
+            <div>
+              <p className="text-xl font-bold tabular-nums text-emerald-600 mt-1 whitespace-nowrap">{fmtCurrency(kpis.collectedRevenueBdt ?? 0)}</p>
+              {(kpis.refundedBdt ?? 0) > 0 && (
+                <p className="text-[11px] text-slate-500 tabular-nums mt-0.5">
+                  {t('Gross')} {fmtCurrency(kpis.grossCollectedBdt ?? 0)} · −{fmtCurrency(kpis.refundedBdt ?? 0)} {t('ref.')}
+                </p>
+              )}
+            </div>
+          )}
         </Card>
         <Card className="p-3.5">
-          <p className="text-[11px] font-medium text-slate-500">{t('IPD Admitted')}</p>
-          <p className="text-xl font-bold tabular-nums text-blue-600 mt-1">{tn(kpis.activeAdmissions ?? 0)}</p>
+          <p className="text-[11px] font-medium text-slate-500 whitespace-nowrap">{t('Outstanding AR')}</p>
+          {isLoading ? <Skeleton className="h-7 w-24 mt-1" /> : <p className="text-xl font-bold tabular-nums text-amber-600 mt-1 whitespace-nowrap">{fmtCurrency(kpis.outstandingArBdt ?? 0)}</p>}
         </Card>
         <Card className="p-3.5">
-          <p className="text-[11px] font-medium text-slate-500">{t('Ambulances')}</p>
-          <p className="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100 mt-1">{tn(kpis.ambulanceCount ?? 0)}</p>
+          <p className="text-[11px] font-medium text-slate-500 whitespace-nowrap">{t('Ambulances')}</p>
+          {isLoading ? <Skeleton className="h-7 w-12 mt-1" /> : <p className="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100 mt-1">{tn(kpis.ambulanceCount ?? 0)}</p>}
         </Card>
       </div>
 
@@ -239,7 +250,7 @@ export function ReportsPage() {
                   <p className="font-semibold text-slate-700 dark:text-slate-300">Appointment Conversion</p>
                   <p>Total Scheduled: <span className="font-bold">{operational.appointmentStats?.total}</span></p>
                   <p>Completed: <span className="font-bold text-emerald-600">{operational.appointmentStats?.completed}</span></p>
-                  <p>No-Show Rate: <span className="font-bold text-rose-600">{operational.appointmentStats?.noShow}</span></p>
+                  <p>No-Show Rate: <span className="font-bold text-rose-600">{operational.appointmentStats?.noShowRate ?? 0}%</span> <span className="text-slate-500">({operational.appointmentStats?.noShow ?? 0})</span></p>
                 </div>
                 <div className="rounded-lg bg-slate-50 dark:bg-slate-800/50 p-4 space-y-1.5">
                   <p className="font-semibold text-slate-700 dark:text-slate-300">Ambulance Fleet Status</p>

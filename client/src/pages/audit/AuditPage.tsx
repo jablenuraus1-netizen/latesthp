@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Download, Eye, RefreshCw, Search, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
-import { Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
+import { Badge, Button, Card, Input, Select, Skeleton } from '../../components/ui/Primitives';
 import { QuickModal } from '../../components/ui/QuickModal';
 import { downloadCsvFile, fmtDateTime } from '../../lib/utils';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -107,29 +107,33 @@ export function AuditPage() {
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <Card className="p-4">
           <p className="text-xs font-medium text-slate-500">{t('Total Events')}</p>
-          <p className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100 mt-1">{tn(summary.total ?? logs.length)}</p>
+          {isLoading ? <Skeleton className="h-8 w-12 mt-1" /> : <p className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100 mt-1">{tn(summary.total ?? logs.length)}</p>}
           <p className="text-xs text-slate-500 mt-0.5">{t('Recent window')}</p>
         </Card>
         <Card className="p-4">
           <p className="text-xs font-medium text-slate-500">{t('Creates & Updates')}</p>
-          <p className="text-2xl font-bold tabular-nums text-blue-600 mt-1">{tn(summary.createsUpdates ?? 0)}</p>
+          {isLoading ? <Skeleton className="h-8 w-12 mt-1" /> : <p className="text-2xl font-bold tabular-nums text-blue-600 mt-1">{tn(summary.createsUpdates ?? 0)}</p>}
           <p className="text-xs text-slate-500 mt-0.5">{t('Record changes')}</p>
         </Card>
         <Card className="p-4">
           <p className="text-xs font-medium text-slate-500">{t('Deletes & Merges')}</p>
-          <p className={`text-2xl font-bold tabular-nums mt-1 ${(summary.deletesMerges ?? 0) > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
-            {tn(summary.deletesMerges ?? 0)}
-          </p>
+          {isLoading ? (
+            <Skeleton className="h-8 w-12 mt-1" />
+          ) : (
+            <p className={`text-2xl font-bold tabular-nums mt-1 ${(summary.deletesMerges ?? 0) > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+              {tn(summary.deletesMerges ?? 0)}
+            </p>
+          )}
           <p className="text-xs text-slate-500 mt-0.5">{t('Sensitive ops')}</p>
         </Card>
         <Card className="p-4">
           <p className="text-xs font-medium text-slate-500">{t('Exports & Approvals')}</p>
-          <p className="text-2xl font-bold tabular-nums text-teal-600 mt-1">{tn(summary.exportsApprovals ?? 0)}</p>
+          {isLoading ? <Skeleton className="h-8 w-12 mt-1" /> : <p className="text-2xl font-bold tabular-nums text-teal-600 mt-1">{tn(summary.exportsApprovals ?? 0)}</p>}
           <p className="text-xs text-slate-500 mt-0.5">{t('Governance trail')}</p>
         </Card>
         <Card className="p-4 col-span-2 lg:col-span-1">
           <p className="text-xs font-medium text-slate-500">{t('Auth Events')}</p>
-          <p className="text-2xl font-bold tabular-nums text-indigo-600 mt-1">{tn(summary.authEvents ?? 0)}</p>
+          {isLoading ? <Skeleton className="h-8 w-12 mt-1" /> : <p className="text-2xl font-bold tabular-nums text-indigo-600 mt-1">{tn(summary.authEvents ?? 0)}</p>}
           <p className="text-xs text-slate-500 mt-0.5">{t('Logins & logouts')}</p>
         </Card>
       </div>

@@ -30,7 +30,7 @@ function singularize(label: string): string {
   const trimmed = label.trim();
   if (trimmed.endsWith('Entries')) return trimmed.slice(0, -7) + 'Entry';
   if (trimmed.endsWith('ies')) return trimmed.slice(0, -3) + 'y';
-  if (trimmed.endsWith('ses')) return trimmed.slice(0, -2);
+  if (/(?:ches|shes|xes|zes|sses|statuses|buses|aliases|campuses)$/i.test(trimmed)) return trimmed.slice(0, -2);
   if (trimmed.endsWith('s') && !trimmed.endsWith('ss')) return trimmed.slice(0, -1);
   return trimmed;
 }

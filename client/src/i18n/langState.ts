@@ -2,39 +2,30 @@ export type AppLang = 'en' | 'bn';
 
 const STORAGE_KEY = 'hms_lang';
 
-let currentLang: AppLang = (() => {
+// English-only canonical UI mode per Evercare HMS redesign guidelines
+if (typeof window !== 'undefined') {
   try {
-    const saved = typeof window !== 'undefined' ? window.localStorage.getItem(STORAGE_KEY) : null;
-    return saved === 'bn' ? 'bn' : 'en';
+    window.localStorage.setItem(STORAGE_KEY, 'en');
   } catch {
-    return 'en';
+    // ignore storage restriction
   }
-})();
+}
 
 if (typeof document !== 'undefined') {
-  document.documentElement.lang = currentLang;
+  document.documentElement.lang = 'en';
 }
 
 const listeners = new Set<(lang: AppLang) => void>();
 
 export function getCurrentLang(): AppLang {
-  return currentLang;
+  return 'en';
 }
 
-export function setCurrentLang(lang: AppLang) {
-  if (lang !== 'en' && lang !== 'bn') return;
-  currentLang = lang;
-  try {
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(STORAGE_KEY, lang);
-    }
-    if (typeof document !== 'undefined') {
-      document.documentElement.lang = lang;
-    }
-  } catch {
-    // ignore storage restriction
+export function setCurrentLang(_lang: AppLang) {
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = 'en';
   }
-  listeners.forEach((fn) => fn(lang));
+  listeners.forEach((fn) => fn('en'));
 }
 
 export function subscribeLang(fn: (lang: AppLang) => void): () => void {

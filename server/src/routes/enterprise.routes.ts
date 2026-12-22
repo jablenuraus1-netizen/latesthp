@@ -99,6 +99,10 @@ router.get('/rcm', async (req, res) => {
   }
 
   const chargeMap = new Map<string, { category: string; count: number; amount: number }>();
+  let taxTotal = 0;
+  let taxCount = 0;
+  let discountTotal = 0;
+  let discountCount = 0;
   for (const inv of activeInvoices) {
     for (const it of inv.items) {
       const curr = chargeMap.get(it.category) ?? { category: it.category, count: 0, amount: 0 };
@@ -106,6 +110,20 @@ router.get('/rcm', async (req, res) => {
       curr.amount = Math.round((curr.amount + it.totalPrice) * 100) / 100;
       chargeMap.set(it.category, curr);
     }
+    if (Number(inv.taxAmount ?? 0) > 0) {
+      taxTotal = Math.round((taxTotal + Number(inv.taxAmount)) * 100) / 100;
+      taxCount += 1;
+    }
+    if (Number(inv.discount ?? 0) > 0) {
+      discountTotal = Math.round((discountTotal + Number(inv.discount)) * 100) / 100;
+      discountCount += 1;
+    }
+  }
+  if (taxTotal > 0) {
+    chargeMap.set('TAX_VAT', { category: 'Tax / VAT (5%)', count: taxCount, amount: taxTotal });
+  }
+  if (discountTotal > 0) {
+    chargeMap.set('DISCOUNT', { category: 'Discounts Applied', count: discountCount, amount: -discountTotal });
   }
 
   const totalClaims = allClaims.length;
@@ -685,7 +703,7 @@ router.get('/recruitment', async (_req, res) => {
       departmentId: dept?.id ?? null,
       departmentValid: Boolean(dept),
       description: meta.description ?? `Full-time ${j.jobTitle} joining our ${j.department} clinical team.`,
-      salaryRange: meta.salaryRange ?? (j.jobTitle.toLowerCase().includes('doctor') || j.jobTitle.toLowerCase().includes('consultant') ? '৳12,000 – ৳18,000 / mo' : '৳4,200 – ৳6,500 / mo'),
+      salaryRange: meta.salaryRange ?? (/doctor|consultant|physician|surgeon|radiolog/i.test(j.jobTitle) ? '৳1,20,000 – ৳2,20,000 / mo' : '৳30,000 – ৳55,000 / mo'),
       candidates: defaultCandidates,
     };
   });

@@ -16,7 +16,7 @@ import {
 import { apiFetch } from '../../lib/api';
 import { fmtCurrency, fmtDoctorName, fmtEnum, sortByNameAsc } from '../../lib/utils';
 import { DOCTOR_DESIGNATIONS, DOCTOR_SPECIALTIES } from '../../lib/options';
-import { Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
+import { Badge, Button, Card, Input, Select, Skeleton } from '../../components/ui/Primitives';
 import { QuickModal } from '../../components/ui/QuickModal';
 import { Avatar } from '../../components/ui/Avatar';
 import { PhotoUploader } from '../../components/ui/PhotoUploader';
@@ -249,21 +249,21 @@ export function DoctorsPage() {
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
         <Card className="p-4">
           <p className="text-xs uppercase font-medium text-slate-500">Doctors Shown</p>
-          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{doctors.length}</p>
+          {isLoading ? <Skeleton className="h-8 w-14 mt-1" /> : <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">{doctors.length}</p>}
         </Card>
         <Card className="p-4">
           <p className="text-xs uppercase font-medium text-slate-500">Active Physicians</p>
-          <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1">{activeCount}</p>
+          {isLoading ? <Skeleton className="h-8 w-14 mt-1" /> : <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1 tabular-nums">{activeCount}</p>}
         </Card>
         <Card className="p-4">
           <p className="text-xs uppercase font-medium text-slate-500">Specialties</p>
-          <p className="text-2xl font-bold text-blue-700 dark:text-blue-400 mt-1">{specCount}</p>
+          {isLoading ? <Skeleton className="h-8 w-14 mt-1" /> : <p className="text-2xl font-bold text-blue-700 dark:text-blue-400 mt-1 tabular-nums">{specCount}</p>}
         </Card>
       </div>
 
       <Card className="p-4 space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative w-72 max-w-full">
+          <div className="relative w-80 sm:w-96 max-w-full">
             <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <Input
               value={search}
@@ -271,7 +271,7 @@ export function DoctorsPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search doctor, specialty, license, email..."
+              placeholder="Search doctor, specialty, license..."
               className="pl-9"
             />
           </div>

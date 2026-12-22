@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpDown, Eye, FileDown, Pencil, Plus, Search, Trash2, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch, downloadAuthedFile } from '../../lib/api';
-import { Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
+import { Badge, Button, Card, Input, Select, Skeleton } from '../../components/ui/Primitives';
 import { QuickModal } from '../../components/ui/QuickModal';
 import { Avatar } from '../../components/ui/Avatar';
 import { PhotoUploader } from '../../components/ui/PhotoUploader';
@@ -14,6 +15,7 @@ const EMPTY = { firstName: '', lastName: '', email: '', phone: '', gender: 'MALE
 
 export function EmployeesPage() {
   const qc = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState('');
   const [deptFilter, setDeptFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -47,6 +49,27 @@ export function EmployeesPage() {
   const items: any[] = res?.items ?? [];
   const total: number = res?.total ?? 0;
   const totalPages: number = Math.max(1, res?.totalPages ?? 1);
+
+  const requestedProfile = searchParams.get('profile');
+  useEffect(() => {
+    if (!requestedProfile) return;
+    if (requestedProfile === '1') {
+      if (items.length > 0 && !profileId) {
+        setProfileId(items[0].id);
+      }
+    } else if (profileId !== requestedProfile) {
+      setProfileId(requestedProfile);
+    }
+  }, [requestedProfile, items, profileId]);
+
+  const closeProfileModal = () => {
+    setProfileId(null);
+    if (searchParams.has('profile')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('profile');
+      setSearchParams(next, { replace: true });
+    }
+  };
 
   const toggleSort = (col: 'employeeCode' | 'name' | 'salary' | 'status') => {
     if (sortBy === col) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
@@ -83,7 +106,11 @@ export function EmployeesPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Employees</h1>
-            <Badge tone="emerald"><Users className="h-3 w-3 mr-1 inline" /> {total} Total Staff</Badge>
+            {isLoading ? (
+              <Skeleton className="h-5 w-28 rounded-full" />
+            ) : (
+              <Badge tone="emerald"><Users className="h-3 w-3 mr-1 inline" /> {total} Total Staff</Badge>
+            )}
           </div>
           <p className="text-sm text-slate-500">Staff directory, clickable employee profiles, credentials, leave, and payroll history.</p>
         </div>
@@ -170,7 +197,7 @@ export function EmployeesPage() {
         </div>
 
         <div className="flex items-center justify-between pt-2 text-xs text-slate-500">
-          <span>Showing {items.length} ({activeOnPage} active on page) of {total} employee(s)</span>
+          <span>Showing {items.length} ({activeOnPage} active on page) of {total} {total === 1 ? 'employee' : 'employees'}</span>
           <div className="flex items-center gap-2">
             <Button variant="secondary" className="py-1 px-2.5 text-xs" disabled={page <= 1} onClick={() => setPage(page - 1)}>Prev</Button>
             <span>Page {page} of {totalPages}</span>
@@ -220,7 +247,7 @@ export function EmployeesPage() {
       )}
 
       {profileId && (
-        <QuickModal title={profile ? `Employee Profile — ${profile.firstName} ${profile.lastName}` : 'Loading Profile...'} size="xl" onClose={() => setProfileId(null)}>
+        <QuickModal title={profile ? `Employee Profile — ${profile.firstName} ${profile.lastName}` : 'Loading Profile...'} size="xl" onClose={closeProfileModal}>
           {!profile ? (
             <p className="text-sm text-slate-500 py-6 text-center">Loading profile details...</p>
           ) : (

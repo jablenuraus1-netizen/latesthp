@@ -61,11 +61,12 @@ export function InventoryPage() {
 
   const kpis = useMemo(() => {
     const outCount = lowStock.filter((m) => m.totalQty === 0).length;
+    const onlyLowCount = lowStock.filter((m) => m.totalQty > 0).length;
     const estReorder = lowStock.reduce((s, m) => s + Number(m.suggestedReorderQty ?? 0) * Number(m.unitCost ?? 0), 0);
     const exp90Batches = expiring.filter((b) => b.daysLeft <= 90);
     const exp90 = exp90Batches.length;
     const exp90Meds = new Set(exp90Batches.map((b) => b.medicineId)).size;
-    return { lowCount: lowStock.length, outCount, exp90, exp90Meds, estReorder };
+    return { lowCount: onlyLowCount, outCount, totalAlerts: lowStock.length, exp90, exp90Meds, estReorder };
   }, [lowStock, expiring]);
 
   const filteredLow = useMemo(() => {
@@ -91,9 +92,9 @@ export function InventoryPage() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-4 flex items-center gap-3"><AlertTriangle className="h-5 w-5 text-amber-600" /><div><p className="text-xs text-slate-500">Low Stock Items</p><p className="text-xl font-bold">{kpis.lowCount}</p></div></Card>
-        <Card className="p-4 flex items-center gap-3"><PackageX className="h-5 w-5 text-rose-600" /><div><p className="text-xs text-slate-500">Out of Stock</p><p className="text-xl font-bold text-rose-600">{kpis.outCount}</p></div></Card>
-        <Card className="p-4 flex items-center gap-3"><CalendarClock className="h-5 w-5 text-orange-600 shrink-0" /><div><p className="text-xs text-slate-500">Expiring ≤ 90d</p><p className="text-xl font-bold text-orange-600">{kpis.exp90}</p><p className="text-[11px] text-slate-400">batches ({kpis.exp90Meds} meds)</p></div></Card>
+        <Card className="p-4 flex items-center gap-3"><AlertTriangle className="h-5 w-5 text-amber-600 shrink-0" /><div><p className="text-xs text-slate-500">Low Stock Items</p><p className="text-xl font-bold">{kpis.lowCount}</p><p className="text-[11px] text-slate-400">Total alerts: {kpis.totalAlerts}</p></div></Card>
+        <Card className="p-4 flex items-center gap-3"><PackageX className="h-5 w-5 text-rose-600 shrink-0" /><div><p className="text-xs text-slate-500">Out of Stock</p><p className="text-xl font-bold text-rose-600">{kpis.outCount}</p><p className="text-[11px] text-slate-400">Zero on hand</p></div></Card>
+        <Card className="p-4 flex items-center gap-3"><CalendarClock className="h-5 w-5 text-orange-600 shrink-0" /><div><p className="text-xs text-slate-500">Expiring ≤ 90d</p><p className="text-xl font-bold text-orange-600">{kpis.exp90}</p><p className="text-[11px] text-slate-400">{kpis.exp90 === 1 ? 'batch' : 'batches'} ({kpis.exp90Meds} {kpis.exp90Meds === 1 ? 'med' : 'meds'})</p></div></Card>
         <Card className="p-4 flex items-center gap-3"><Banknote className="h-5 w-5 text-emerald-600 shrink-0" /><div><p className="text-xs text-slate-500">Est. Reorder Value</p><p className="text-xl font-bold">{fmtCurrency(kpis.estReorder)}</p></div></Card>
       </div>
 

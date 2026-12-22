@@ -19,6 +19,7 @@ import { SearchableSelect } from '../../components/ui/SearchableSelect';
 import { downloadCsvFile, fmtDateOnly, fmtEnum, sortByNameAsc } from '../../lib/utils';
 
 const CATEGORIES = [
+  'Clinical Reports',
   'Consent Scans',
   'Discharge Summaries',
   'Immunization Records',

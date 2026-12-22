@@ -85,7 +85,7 @@ export function PayrollPage() {
     onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: ['payroll'] });
       setOpen(false);
-      toast.success(`Payroll generated for ${res?.count ?? 0} employee(s).`);
+      toast.success(`Payroll generated for ${res?.count ?? 0} ${(res?.count ?? 0) === 1 ? 'employee' : 'employees'}.`);
     },
     onError: (e: any) => toast.error(e?.message || 'Failed to generate payroll'),
   });
@@ -129,7 +129,7 @@ export function PayrollPage() {
         <Card className="p-4">
           <p className="text-xs font-medium text-slate-500">Gross Payroll</p>
           <p className="text-xl font-bold text-slate-900 dark:text-slate-100 mt-1">{fmtCurrency(totals.gross)}</p>
-          <p className="text-[11px] text-slate-500 mt-0.5">{filtered.length} payslip(s) shown</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{filtered.length} {filtered.length === 1 ? 'payslip' : 'payslips'} shown</p>
         </Card>
         <Card className="p-4">
           <p className="text-xs font-medium text-emerald-600">Net Payable</p>

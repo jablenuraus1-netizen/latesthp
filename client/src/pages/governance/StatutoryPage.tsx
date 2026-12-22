@@ -295,16 +295,16 @@ export function StatutoryPage() {
       ) : tab === 'filings' ? (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm table-auto">
-              <thead className="bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 uppercase">
+            <table className="w-full text-xs table-auto">
+              <thead className="bg-slate-50 dark:bg-slate-800/50 text-[10px] text-slate-500 uppercase">
                 <tr>
-                  <th className="px-4 py-3 text-left font-medium">Filing &amp; Authority</th>
-                  <th className="px-3 py-3 text-left font-medium">Category</th>
-                  <th className="px-3 py-3 text-left font-medium">Period</th>
-                  <th className="px-3 py-3 text-left font-medium">Due Date</th>
-                  <th className="px-3 py-3 text-left font-medium">Status</th>
-                  <th className="px-3 py-3 text-left font-medium">Ack. Ref</th>
-                  <th className="px-4 py-3 text-right font-medium">Actions</th>
+                  <th className="px-2.5 py-2.5 text-left font-medium">Filing &amp; Authority</th>
+                  <th className="px-2 py-2.5 text-left font-medium">Category</th>
+                  <th className="px-2 py-2.5 text-left font-medium">Period</th>
+                  <th className="px-2 py-2.5 text-left font-medium">Due Date</th>
+                  <th className="px-2 py-2.5 text-left font-medium">Status</th>
+                  <th className="px-2 py-2.5 text-left font-medium">Ack. Ref</th>
+                  <th className="px-2.5 py-2.5 text-right font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -316,40 +316,40 @@ export function StatutoryPage() {
                   </tr>
                 ) : filteredFilings.map((f) => (
                   <tr key={f.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                    <td className="px-4 py-3">
-                      <div className="flex items-start gap-2">
-                        <FileText className="h-4 w-4 text-slate-400 mt-0.5 shrink-0" />
+                    <td className="px-2.5 py-2.5 max-w-[205px]">
+                      <div className="flex items-start gap-1.5">
+                        <FileText className="h-3.5 w-3.5 text-slate-400 mt-0.5 shrink-0" />
                         <div className="min-w-0">
-                          <p className="font-medium text-slate-900 dark:text-slate-100">{f.title}</p>
-                          <p className="text-xs text-slate-500">{f.authority}</p>
+                          <p className="font-medium text-slate-900 dark:text-slate-100 leading-snug">{f.title}</p>
+                          <p className="text-[11px] text-slate-500">{f.authority}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-3 whitespace-nowrap">
+                    <td className="px-2 py-2.5">
                       <Badge tone={CAT_TONE[f.category] ?? 'neutral'}>{f.category}</Badge>
                     </td>
-                    <td className="px-3 py-3 whitespace-nowrap text-xs">
+                    <td className="px-2 py-2.5 whitespace-nowrap text-[11px]">
                       <p className="font-medium text-slate-800 dark:text-slate-200 tabular-nums">{f.period}</p>
                       <p className="text-slate-500">{f.frequency}</p>
                     </td>
-                    <td className="px-3 py-3 whitespace-nowrap text-xs tabular-nums">
+                    <td className="px-2 py-2.5 whitespace-nowrap text-[11px] tabular-nums">
                       <p className="font-medium text-slate-800 dark:text-slate-200">{fmtDateOnly(f.dueDate)}</p>
                       <p className={f.status === 'OVERDUE' ? 'text-rose-600 font-semibold' : 'text-slate-500'}>
                         {fmtDueCountdown(f.daysUntilDue, f.status)}
                       </p>
                     </td>
-                    <td className="px-3 py-3 whitespace-nowrap">
+                    <td className="px-2 py-2.5 whitespace-nowrap">
                       <Badge tone={STATUS_TONE[f.status] ?? 'neutral'}>{fmtEnum(f.status)}</Badge>
                     </td>
-                    <td className="px-3 py-3 whitespace-nowrap text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                    <td className="px-2 py-2.5 text-[11px] tabular-nums text-slate-600 dark:text-slate-300 max-w-[100px] truncate" title={f.ackNumber ?? undefined}>
                       {f.ackNumber ?? '—'}
                     </td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
+                    <td className="px-2.5 py-2.5 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1">
                         <Button
                           variant="secondary"
                           onClick={() => setPreviewFiling(f)}
-                          className="text-xs px-2.5 py-1 whitespace-nowrap shrink-0"
+                          className="text-[11px] px-2 py-1 whitespace-nowrap shrink-0"
                         >
                           Preview
                         </Button>
@@ -357,7 +357,7 @@ export function StatutoryPage() {
                           <Button
                             disabled={statusMut.isPending}
                             onClick={() => statusMut.mutate({ id: f.id, status: 'SUBMITTED' })}
-                            className="text-xs px-2.5 py-1 whitespace-nowrap shrink-0"
+                            className="text-[11px] px-2 py-1 whitespace-nowrap shrink-0"
                           >
                             Submit
                           </Button>
@@ -366,7 +366,7 @@ export function StatutoryPage() {
                           <Button
                             disabled={statusMut.isPending}
                             onClick={() => statusMut.mutate({ id: f.id, status: 'ACKNOWLEDGED' })}
-                            className="text-xs px-2.5 py-1 whitespace-nowrap shrink-0"
+                            className="text-[11px] px-2 py-1 whitespace-nowrap shrink-0"
                           >
                             Acknowledge
                           </Button>
